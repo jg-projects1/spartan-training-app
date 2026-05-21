@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAYS, PHASES, EQUIPMENT_CONTEXT } from '../data.js'
+import { DAYS, EQUIPMENT_CONTEXT } from '../data.js'
 import SessionBlock from './SessionBlock.jsx'
 import styles from './WeekScreen.module.css'
 
@@ -13,7 +13,6 @@ const DAY_COLORS = {
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 
 export default function WeekScreen() {
-  const [phase, setPhase] = useState(0)
   const [day, setDay] = useState(0)
   const [week, setWeek] = useState(1)
   const [aiResult, setAiResult] = useState({})
@@ -22,7 +21,6 @@ export default function WeekScreen() {
   const currentDay = DAYS[day]
   const sessionIndex = (week - 1) % 8
   const currentSession = currentDay.sessions[sessionIndex]
-  const tagColor = DAY_COLORS[currentDay.tag]
 
   async function generateSession() {
     setLoading(true)
@@ -50,20 +48,6 @@ export default function WeekScreen() {
     <div className={styles.screen}>
       <div className={styles.header}>
         <h1 className={styles.appName}>Spartan Training</h1>
-        <div className={styles.phaseRow}>
-          <span className={styles.phaseName}>{PHASES[phase].name}</span>
-          <div className={styles.phasePills}>
-            {PHASES.map((p, i) => (
-              <button
-                key={i}
-                className={`${styles.phasePill} ${phase === i ? styles.phasePillActive : ''}`}
-                onClick={() => setPhase(i)}
-              >
-                {p.name.split(' ')[0]}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className={styles.dayGrid}>
