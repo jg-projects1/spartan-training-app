@@ -124,6 +124,55 @@
   padding: 16px;
 }
 
+.weekRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.weekLabel {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.weekControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 4px 8px;
+}
+
+.weekBtn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--text2);
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.weekNum {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 20px;
+  text-align: center;
+}
+
+.sessionBadge {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--bg2);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
 .sessionHeader {
   display: flex;
   justify-content: space-between;

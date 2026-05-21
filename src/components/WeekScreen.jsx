@@ -15,10 +15,13 @@ const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 export default function WeekScreen() {
   const [phase, setPhase] = useState(0)
   const [day, setDay] = useState(0)
+  const [week, setWeek] = useState(1)
   const [aiResult, setAiResult] = useState({})
   const [loading, setLoading] = useState(false)
 
   const currentDay = DAYS[day]
+  const sessionIndex = (week - 1) % 8
+  const currentSession = currentDay.sessions[sessionIndex]
   const tagColor = DAY_COLORS[currentDay.tag]
 
   async function generateSession() {
@@ -89,6 +92,15 @@ export default function WeekScreen() {
       </div>
 
       <div className={styles.sessionPanel}>
+        <div className={styles.weekRow}>
+          <span className={styles.weekLabel}>Week</span>
+          <div className={styles.weekControls}>
+            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.max(1, w - 1))}>‹</button>
+            <span className={styles.weekNum}>{week}</span>
+            <button className={styles.weekBtn} onClick={() => setWeek(w => w + 1)}>›</button>
+          </div>
+          <span className={styles.sessionBadge}>Session {sessionIndex + 1} of 8</span>
+        </div>
         <div className={styles.sessionHeader}>
           <div>
             <h2 className={styles.sessionTitle}>{currentDay.title}</h2>
@@ -125,7 +137,7 @@ export default function WeekScreen() {
           </div>
         )}
 
-        {!loading && !aiResult[day] && currentDay.blocks.map((block, bi) => (
+        {!loading && !aiResult[day] && currentSession.blocks.map((block, bi) => (
           <SessionBlock key={bi} block={block} defaultOpen={bi === 0} />
         ))}
       </div>
