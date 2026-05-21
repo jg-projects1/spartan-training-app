@@ -1,0 +1,237 @@
+.screen {
+  padding: 0 0 1rem 0;
+}
+
+.header {
+  padding: 16px 16px 0;
+  margin-bottom: 14px;
+}
+
+.appName {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.phaseRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+}
+
+.phaseName {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.phasePills {
+  display: flex;
+  gap: 4px;
+}
+
+.phasePill {
+  background: none;
+  border: 0.5px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.phasePillActive {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border2);
+  font-weight: 500;
+}
+
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+}
+
+.dayCard {
+  background: var(--bg);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.dayCard:active {
+  transform: scale(0.97);
+}
+
+.dayCardActive {
+  border-color: var(--accent);
+  background: var(--bg2);
+}
+
+.dayLabel {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 500;
+}
+
+.dayName {
+  font-size: 10px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.dayTag {
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 20px;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+
+.kitBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 12px;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.sessionPanel {
+  background: var(--bg);
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+  padding: 16px;
+}
+
+.sessionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+.sessionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sessionMeta {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+.genBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.genBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.genBtn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.loadingBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  animation: bop 1.2s infinite;
+}
+
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bop {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+}
+
+.aiBox {
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.aiBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--purple-text);
+  margin-bottom: 10px;
+}
+
+.aiText {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.clearBtn {
+  display: inline-block;
+  margin-top: 12px;
+  background: none;
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text2);
+}
