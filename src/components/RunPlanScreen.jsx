@@ -13,7 +13,7 @@ export default function RunPlanScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
-        <h1 className={styles.title}>16-week run plan</h1>
+        <h1 className={styles.title}>36-week marathon plan</h1>
         <p className={styles.note}>
           Thursday is your primary run day. Easy = fully conversational, zone 2.
           Tempo = comfortably hard. Long run = always easy pace with terrain variety for Spartan prep.

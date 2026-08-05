@@ -11,9 +11,9 @@ Available equipment — use ONLY these:
 `.trim()
 
 export const PHASES = [
-  { name: 'Base building', weeks: 'Weeks 1–6' },
-  { name: 'Build phase', weeks: 'Weeks 7–12' },
-  { name: 'Peak & taper', weeks: 'Weeks 13–16' },
+  { name: 'Base building', weeks: 'Weeks 1–12' },
+  { name: 'Marathon build', weeks: 'Weeks 13–26' },
+  { name: 'Peak & taper', weeks: 'Weeks 27–36' },
 ]
 
 const C = {
@@ -177,6 +177,75 @@ const LOWER = [
   ]},
 ]
 
+const FULLBODY = [
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','8/side','Full hip range'],['Band pull-aparts','2×15','Scapular activation'],['Bodyweight squat','2×10','Pattern rehearsal']]},
+    { name:'Main A — squat',sub:'Barbell · 15 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','4×5–6, 2 min','60–80kg · Knees out, brace, depth']]},
+    { name:'Main B — push',sub:'Barbell · 15 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','4×5–6, 2 min','40–50kg · Ribs down, brace']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Dead bug','3×10/side','Lumbar flat the entire time'],['Bird-dog','3×10/side, 2s hold','Pelvis level'],["Child's pose hold",'90 sec','Decompress spine']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Leg swings front/back','10/side','Hamstring and hip flexor prep'],['Band dislocates','2×10','Shoulder prep'],['Glute bridge','2×12','Posterior chain activation']]},
+    { name:'Main A — hinge',sub:'Barbell · 15 min',badge:'Hinge',color:C.purple,exercises:[['Barbell Romanian deadlift','4×8, 90s','60–70kg · Bar close, hamstring pull']]},
+    { name:'Main B — pull',sub:'Pull-up bar · 15 min',badge:'Pull',color:C.purple,exercises:[['Weighted pull-up','4×5–6, 2 min','Dead hang, 3-sec negative']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Glute bridge hold','3×30s','Isometric — posterior endurance'],['Dead bug','3×10/side','Lumbar flat — exhale on extend'],['Supine figure-4 stretch','60s/side','Piriformis release']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','8/side','Full hip rotation'],['Arm circles','1 min','Shoulder prep'],['Inchworm to squat','5 reps','Full body mobility']]},
+    { name:'Main A — squat (volume)',sub:'Barbell · 15 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','5×5, 2 min','65–75kg · Volume focus']]},
+    { name:'Main B — push (volume)',sub:'Barbell · 15 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','5×4, 2 min','50–55kg · Heavier than session A']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Bird-dog','3×10/side','Slow — 3 sec each direction'],['Dead bug','3×10/side','Lower back flat'],['Doorway chest stretch (band)','60s/side','Counterbalance the pressing']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Bodyweight squat','2×10','Pattern rehearsal'],['Band pull-aparts','2×15','Scapular prep'],['Glute bridge march','2×10/side','Pelvic stability']]},
+    { name:'Main A — hinge (volume)',sub:'Barbell · 15 min',badge:'Hinge',color:C.purple,exercises:[['Barbell conventional deadlift','4×5 @ 80–90kg','Full pull — max posterior chain']]},
+    { name:'Main B — pull (volume)',sub:'Pull-up bar · 15 min',badge:'Pull',color:C.purple,exercises:[['Chin-up (supinated grip)','4×6, 2 min','Palms facing — more bicep involvement']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Dead bug','3×10/side','Slow — 3 sec each direction'],['Side-lying clamshell','3×15/side','Glute med — knee health'],['Doorway chest stretch','60s/side','Open the chest']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','8/side','Full hip range'],['Wall slide','2×10','Overhead mobility'],['Cossack squat (bodyweight)','2×8/side','Lateral mobility']]},
+    { name:'Main A — squat (strength)',sub:'Barbell · 15 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','6×3, 2 min','80–90kg · Heavy triples']]},
+    { name:'Main B — push (strength)',sub:'Barbell · 15 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','6×3, 2 min','55–60kg · Heavy triples']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Bird-dog','3×10/side, 2s','Extra important after heavy work'],['Dead bug','3×10/side','Lower back reset'],["Child's pose hold",'2 min','Decompress after heavy loading']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Leg swings','10/side','Hip prep'],['Band dislocates','2×10','Shoulder prep'],['Bodyweight squat hold','2×10s','Bottom position mobility']]},
+    { name:'Main A — hinge (strength)',sub:'Barbell · 15 min',badge:'Hinge',color:C.purple,exercises:[['Barbell deadlift','5×3 @ 85–95kg','Heavy pulls — posterior chain max']]},
+    { name:'Main B — pull (strength)',sub:'Pull-up bar · 15 min',badge:'Pull',color:C.purple,exercises:[['Weighted pull-up','5×3–4, 2 min','Add maximum weight possible']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Dead bug','3×10/side','Lumbar stability'],['Glute bridge hold','3×30s','Isometric endurance'],['Hip flexor lunge stretch','90s/side','Running prep + back release']]},
+  ]},
+  { blocks: [
+    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','8/side','Full hip range'],['Arm swings','1 min','Loosen shoulder capsule'],['Lateral band walk','2×10/side','Glute med activation']]},
+    { name:'Main A — unilateral',sub:'Barbell + platform · 15 min',badge:'Unilateral',color:C.purple,exercises:[['Platform Bulgarian split squat','4×8/side, 90s','Loaded — best single-leg strength move']]},
+    { name:'Main B — push (hypertrophy)',sub:'Barbell · 15 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','4×8, 90s','40–45kg · Higher reps']]},
+    { name:'Core + prehab',sub:'10 min',badge:'Finish',color:C.blue,exercises:[['Dead bug','3×10/side','Every session, no exceptions'],['Side-lying clamshell','3×15/side','Knee and hip health'],['90/90 hip stretch','90s/side','Running-specific mobility']]},
+  ]},
+  { blocks: [
+    { name:'Breath & activation',sub:'5 min',badge:'Start',color:C.blue,exercises:[['Box breathing','5 cycles','4·4·4·4 — deload week'],['Bodyweight squat','2×8','Easy — deload'],['Glute bridge','2×10','Activation not intensity']]},
+    { name:'Main A — squat (deload)',sub:'Barbell · 12 min',badge:'Deload',color:C.purple,exercises:[['Barbell back squat','3×5 @ 60% effort','Light — technique focus']]},
+    { name:'Main B — push (deload)',sub:'Barbell · 12 min',badge:'Deload',color:C.purple,exercises:[['Barbell overhead press','3×5 @ 60% effort','Light — technique focus']]},
+    { name:'Extended mobility',sub:'15 min',badge:'Recovery',color:C.green,exercises:[['90/90 hip stretch','2 min/side','Full deload recovery'],['Dead bug','2×8/side','Lighter volume'],["Child's pose",'2 min','Full rest']]},
+  ]},
+]
+
+const EASY_TUE = [
+  { blocks: [{ name:'Easy run — Base phase',sub:'Zone 2 · Tuesday',badge:'Zone 2',color:C.green,exercises:[['Easy run','5 km, ~35 min','6:45–7:15/km. Fully conversational.']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after running'],['Calf stretch','60s/side','Achilles care']]}]},
+  { blocks: [{ name:'Easy run — Build phase',sub:'Zone 2 · Tuesday',badge:'Zone 2',color:C.green,exercises:[['Easy run','6–7 km, ~45 min','6:45–7:15/km. Legs should feel light, not tired.']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Every run, no exceptions'],['Calf stretch','60s/side','Achilles care']]}]},
+  { blocks: [{ name:'Easy run — Peak phase',sub:'Zone 2 · Tuesday',badge:'Zone 2',color:C.green,exercises:[['Easy run','5–6 km, ~35–40 min','6:45–7:15/km. Keep legs loose, nothing hard.']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority'],['Calf stretch','60s/side','Achilles care']]}]},
+]
+
+const QUALITY_THU = [
+  { blocks: [{ name:'Tempo intervals — Base phase',sub:'Thursday · speed work',badge:'Tempo',color:C.accent,exercises:[['Warm-up jog','10 min easy','Zone 1'],['6 km easy + 2×1 km tempo','~50 min total','Easy 7:00/km, tempo 5:40–6:00/km, 90s walk recovery']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Priority after hard effort'],['Hip flexor lunge','60s/side','Release after tempo pace']]}]},
+  { blocks: [{ name:'Tempo run — Build phase',sub:'Thursday · sustained effort',badge:'Tempo',color:C.accent,exercises:[['Tempo session','~60–70 min','3km easy + 6km tempo (5:40–6:00/km) + 3km cool-down']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after tempo'],['Calf stretch','60s/side','Achilles care']]}]},
+  { blocks: [{ name:'Race-pace tune-up — Peak phase',sub:'Thursday · sharpening',badge:'Race pace',color:C.accent,exercises:[['Race-pace session','~35–40 min','2km easy + 2km at marathon pace (6:15–6:35/km) + 2km easy']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority'],['Calf stretch','60s/side','Achilles care']]}]},
+]
+
+const EASY_SAT = [
+  { blocks: [{ name:'Optional easy run — Base phase',sub:'Saturday · fully optional',badge:'Optional',color:C.teal,exercises:[['Very easy jog or rest','0–4 km','Only if legs feel fresh. Rest is equally valid here.']]}]},
+  { blocks: [{ name:'Easy run — Build phase',sub:'Saturday · the 4th run',badge:'Zone 2',color:C.green,exercises:[['Easy run','5 km, ~35 min','6:45–7:15/km. This is your extra frequency session — try not to skip it.']]},{ name:'Post-run mobility',sub:'8 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','60s/side','Quick hip reset']]}]},
+  { blocks: [{ name:'Shakeout or rest — Peak phase',sub:'Saturday · keep it light',badge:'Optional',color:C.teal,exercises:[['Very easy shakeout or rest','0–4 km','Legs should feel fresh going into Sunday.']]}]},
+]
+
 const RUN = [
   { blocks: [{ name:'Easy run — 8 km',sub:'Zone 2 · base week 1',badge:'Zone 2',color:C.green,exercises:[['Warm-up walk/jog','5 min','Ease in gently'],['Easy run 8 km','~50–55 min','Fully conversational — speak full sentences'],['Cool-down walk','3–5 min','Let HR drop naturally']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after running'],['Quad stretch','60s/side','Anterior chain release'],['Thoracic rotation','10/side','Decompress spine']]}]},
   { blocks: [{ name:'Easy run — 9 km',sub:'Zone 2 · base week 2',badge:'Zone 2',color:C.green,exercises:[['Warm-up walk','5 min','Start slower than you think'],['Easy run 9 km','~55–60 min','Conversational — 1km more than week 1'],['Cool-down walk','5 min','Full cool-down']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Always after running'],['Calf stretch against wall','60s/side','Achilles care'],['Supine hamstring band stretch','60s/side','Sciatic nerve release']]}]},
@@ -240,30 +309,52 @@ const MOB = [
 ]
 
 export const DAYS = [
-  { title:'Upper strength', meta:'60 min · Barbell, pull-up bar, bands, light DBs', tag:'strength', icon:'ti-barbell', color:C.purple, sessions:UPPER },
-  { title:'Spartan conditioning', meta:'60 min · Barbell, 18kg box, pull-up bar, bands', tag:'spartan', icon:'ti-shield', color:C.accent, sessions:SPARTAN },
-  { title:'Lower strength', meta:'60 min · Barbell, 18kg box, platform, bands', tag:'strength', icon:'ti-barbell', color:C.purple, sessions:LOWER },
-  { title:'Run day', meta:"Thursday — see run plan for this week's session", tag:'run', icon:'ti-run', color:C.green, sessions:RUN },
+  { title:'Full-body strength', meta:'50 min · Barbell, pull-up bar, bands', tag:'strength', icon:'ti-barbell', color:C.purple, sessions:FULLBODY },
+  { title:'Easy run', meta:'Phase-based easy pace', tag:'run-easy', icon:'ti-run', color:C.green, sessions:EASY_TUE },
+  { title:'Hybrid conditioning', meta:'60 min · Barbell, 18kg box, pull-up bar, bands', tag:'spartan', icon:'ti-shield', color:C.accent, sessions:SPARTAN },
+  { title:'Quality run', meta:'Phase-based tempo/race-pace', tag:'run-quality', icon:'ti-run', color:C.green, sessions:QUALITY_THU },
   { title:'Mobility & pilates', meta:'60 min · Yoga mat + bands — active recovery', tag:'mobility', icon:'ti-heart', color:C.blue, sessions:MOB },
+  { title:'Easy run (optional)', meta:'Phase-based, skippable in Base phase', tag:'run-easy2', icon:'ti-run', color:C.green, sessions:EASY_SAT },
+  { title:'Long run', meta:"Sunday — this week's long run, see below", tag:'run-long', icon:'ti-run', color:C.green, sessions:null },
 ]
 
 export const RUN_WEEKS = [
-  { w:1, p:'Base', t:'Easy run', km:8, d:'Zone 2 only. Conversational the whole way.' },
-  { w:2, p:'Base', t:'Easy run', km:9, d:'Same easy effort. 1km added. Focus on breathing rhythm.' },
-  { w:3, p:'Base', t:'Tempo intervals', km:9, d:'6km easy + 2×1km tempo + 90s walk recovery between.' },
-  { w:4, p:'Base', t:'Long run ↓ cutback', km:8, d:'Cutback week. Easy. Let the body absorb training.' },
-  { w:5, p:'Base', t:'Easy + trail', km:10, d:'Zone 2. Add trail or hilly terrain — Spartan-specific prep.' },
-  { w:6, p:'Base', t:'Long run', km:12, d:'First double-digit. Fuel as you would on race day.' },
-  { w:7, p:'Build', t:'Tempo run', km:10, d:'2km easy + 6km tempo + 2km cool-down.' },
-  { w:8, p:'Build', t:'Long run', km:14, d:'Slow and steady. Hilly terrain strongly encouraged.' },
-  { w:9, p:'Build', t:'Interval session', km:10, d:'5×1km at hard effort, 90s walk recovery.' },
-  { w:10, p:'Build', t:'Long run', km:16, d:'Trail if possible. Walk breaks allowed on hills.' },
-  { w:11, p:'Build', t:'Tempo + hills', km:11, d:'6km tempo + 3×60s hill repeats. Race-specific.' },
-  { w:12, p:'Build', t:'Long run ↓ cutback', km:13, d:'Cutback week. Easy long run. Trust the process.' },
-  { w:13, p:'Peak', t:'Race simulation', km:15, d:'Mid-run: 50 burpees + carry something 200m.' },
-  { w:14, p:'Peak', t:'Longest long run', km:18, d:'Very easy. Walk hills. This is your peak volume week.' },
-  { w:15, p:'Peak', t:'Shakeout run', km:10, d:'Easy 10km. Legs should feel good. Trust the training.' },
-  { w:16, p:'Peak', t:'Race week taper', km:5, d:'Short easy jog mid-week. Rest. Give everything on race day.' },
+  { w:1, p:'Base', t:'Easy run', km:8, d:'Zone 2, 6:45–7:15/km. Conversational throughout. ~55 min.' },
+  { w:2, p:'Base', t:'Easy run', km:9, d:'Same easy effort, 6:45–7:15/km. ~60–65 min.' },
+  { w:3, p:'Base', t:'Tempo intervals', km:9, d:'6km easy (7:00/km) + 2×1km tempo (5:40–6:00/km) + 90s walk recovery. ~55–60 min.' },
+  { w:4, p:'Base', t:'Long run ↓ cutback', km:8, d:'Cutback week. Easy, 6:45–7:15/km. ~55 min.' },
+  { w:5, p:'Base', t:'Easy + trail', km:10, d:'Zone 2, hilly terrain — pace will drift slower, that\'s fine. ~70–75 min.' },
+  { w:6, p:'Base', t:'Long run', km:12, d:'First double-digit. Easy 7:00–7:15/km. ~85 min. Fuel as on race day.' },
+  { w:7, p:'Base', t:'Tempo run', km:10, d:'2km easy + 6km tempo (5:40–6:00/km) + 2km cool-down. ~60 min.' },
+  { w:8, p:'Base', t:'Long run ↓ cutback', km:11, d:'Cutback week. Easy 7:00/km. ~75 min.' },
+  { w:9, p:'Base', t:'Interval session', km:10, d:'5×1km hard (5:10–5:30/km), 90s walk recovery. ~55–60 min.' },
+  { w:10, p:'Base', t:'Long run', km:14, d:'Easy 7:00–7:15/km. ~1h40. Hilly terrain encouraged.' },
+  { w:11, p:'Base', t:'Tempo + hills', km:11, d:'6km tempo (5:40–6:00/km) + 3×60s hill repeats hard. ~65–70 min.' },
+  { w:12, p:'Base', t:'Long run ↓ cutback', km:12, d:'End of base phase. Easy 7:00–7:15/km. ~1h25.' },
+  { w:13, p:'Build', t:'Long run', km:16, d:'First step into marathon mileage. Easy 7:00–7:15/km. ~1h55.' },
+  { w:14, p:'Build', t:'Tempo run', km:12, d:'3km easy + 6km tempo (5:40–6:00/km) + 3km cool-down. ~70 min.' },
+  { w:15, p:'Build', t:'Long run', km:18, d:'Easy 7:00–7:15/km, ~2h10. Practice race-day fuelling.' },
+  { w:16, p:'Build', t:'Long run ↓ cutback', km:14, d:'Cutback week. Easy 7:00/km. ~1h40.' },
+  { w:17, p:'Build', t:'Interval session', km:12, d:'5×1km hard (5:10–5:30/km), 90s walk recovery. ~65–70 min.' },
+  { w:18, p:'Build', t:'Long run', km:20, d:'First 20km. Even, easy pace throughout. ~2h25.' },
+  { w:19, p:'Build', t:'Tempo + hills', km:13, d:'6km tempo (5:40–6:00/km) + 3×90s hill repeats hard. ~75 min.' },
+  { w:20, p:'Build', t:'Long run ↓ cutback', km:15, d:'Cutback week. Easy 7:00/km. ~1h45.' },
+  { w:21, p:'Build', t:'Long run', km:22, d:'Easy 7:00–7:15/km, ~2h40. Practice full nutrition/hydration strategy.' },
+  { w:22, p:'Build', t:'Interval session', km:13, d:'6×1km hard (5:10–5:30/km), 90s walk recovery. ~70–75 min.' },
+  { w:23, p:'Build', t:'Long run', km:24, d:'Easy 7:00–7:15/km, ~2h55. This is about time on feet, not pace.' },
+  { w:24, p:'Build', t:'Long run ↓ cutback', km:16, d:'Cutback week. Easy 7:00/km. ~1h55.' },
+  { w:25, p:'Build', t:'Long run', km:26, d:'Longest run so far. Easy, conservative 7:00–7:15/km, ~3h10.' },
+  { w:26, p:'Build', t:'Tempo run', km:14, d:'End of build phase. 4km easy + 8km tempo (5:40–6:00/km) + 2km cool-down. ~85 min.' },
+  { w:27, p:'Peak', t:'Long run', km:27, d:'Easy 7:00–7:15/km, ~3h15. Walk any hills without guilt.' },
+  { w:28, p:'Peak', t:'Tempo + hills', km:14, d:'6km tempo + 3×90s hill repeats — race-specific power. ~85 min.' },
+  { w:29, p:'Peak', t:'Longest long run', km:29, d:'Peak week. Very easy 7:00–7:15/km, ~3h30. Biggest run you\'ll do.' },
+  { w:30, p:'Peak', t:'Long run ↓ cutback', km:16, d:'Cutback week. Easy 7:00/km. ~1h55.' },
+  { w:31, p:'Peak', t:'Race simulation', km:19, d:'Full race-day kit, fuelling, and marathon-pace practice (6:15–6:35/km) for last 5km.' },
+  { w:32, p:'Peak', t:'Taper begins', km:16, d:'Volume drops. Easy 7:00/km. Legs start to freshen.' },
+  { w:33, p:'Peak', t:'Taper', km:13, d:'Mostly easy 7:00/km, with 3km at marathon pace (6:15–6:35/km) mixed in.' },
+  { w:34, p:'Peak', t:'Taper', km:10, d:'Easy 7:00–7:15/km. Legs should feel noticeably fresher.' },
+  { w:35, p:'Peak', t:'Shakeout run', km:8, d:'Easy, short, relaxed pace. Confidence, not fitness, is the goal now.' },
+  { w:36, p:'Peak', t:'Race week', km:5, d:'Short easy jog mid-week at 7:00/km. Rest. Race day: 6:15–6:35/km target.' },
 ]
 
 export const EXERCISES = [

@@ -1,16 +1,25 @@
 import { useState } from 'react'
-import { DAYS, EQUIPMENT_CONTEXT } from '../data.js'
+import { DAYS, EQUIPMENT_CONTEXT, RUN_WEEKS } from '../data.js'
 import SessionBlock from './SessionBlock.jsx'
 import styles from './WeekScreen.module.css'
 
 const DAY_COLORS = {
   strength: { bg: 'var(--purple-bg)', text: 'var(--purple-text)' },
   spartan: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
-  run: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'run-easy': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'run-quality': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'run-easy2': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'run-long': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
   mobility: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
 }
 
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+function phaseIndex(week) {
+  if (week <= 12) return 0
+  if (week <= 26) return 1
+  return 2
+}
 
 export default function WeekScreen() {
   const [day, setDay] = useState(0)
@@ -19,8 +28,36 @@ export default function WeekScreen() {
   const [loading, setLoading] = useState(false)
 
   const currentDay = DAYS[day]
+  const isRunTag = currentDay.tag.startsWith('run-')
+  const isLongRun = currentDay.tag === 'run-long'
+  const isPhaseRun = currentDay.tag === 'run-easy' || currentDay.tag === 'run-quality' || currentDay.tag === 'run-easy2'
+
+  const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
+  const runWeek = RUN_WEEKS[clampedWeek - 1]
+  const pIdx = phaseIndex(clampedWeek)
+
+  const longRunSession = runWeek ? {
+    blocks: [{
+      name: `${runWeek.t} — ${runWeek.km} km`,
+      sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
+      badge: runWeek.p,
+      color: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+      exercises: [
+        ['Session', `${runWeek.km} km`, runWeek.d],
+      ],
+    }],
+  } : null
+
   const sessionIndex = (week - 1) % 8
-  const currentSession = currentDay.sessions[sessionIndex]
+
+  let currentSession
+  if (isLongRun) {
+    currentSession = longRunSession
+  } else if (isPhaseRun) {
+    currentSession = currentDay.sessions[pIdx]
+  } else {
+    currentSession = currentDay.sessions[sessionIndex]
+  }
 
   async function generateSession() {
     setLoading(true)
@@ -47,7 +84,7 @@ export default function WeekScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
-        <h1 className={styles.appName}>Spartan Training</h1>
+        <h1 className={styles.appName}>Marathon Training</h1>
       </div>
 
       <div className={styles.dayGrid}>
@@ -81,23 +118,27 @@ export default function WeekScreen() {
           <div className={styles.weekControls}>
             <button className={styles.weekBtn} onClick={() => setWeek(w => Math.max(1, w - 1))}>‹</button>
             <span className={styles.weekNum}>{week}</span>
-            <button className={styles.weekBtn} onClick={() => setWeek(w => w + 1)}>›</button>
+            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))}>›</button>
           </div>
-          <span className={styles.sessionBadge}>Session {sessionIndex + 1} of 8</span>
+          <span className={styles.sessionBadge}>
+            {isLongRun ? `Week ${clampedWeek} of ${RUN_WEEKS.length}` : isPhaseRun ? runWeek.p + ' phase' : `Session ${sessionIndex + 1} of 8`}
+          </span>
         </div>
         <div className={styles.sessionHeader}>
           <div>
             <h2 className={styles.sessionTitle}>{currentDay.title}</h2>
-            <p className={styles.sessionMeta}>{currentDay.meta}</p>
+            <p className={styles.sessionMeta}>{isRunTag ? `${runWeek.p} phase · Week ${clampedWeek}` : currentDay.meta}</p>
           </div>
-          <button
-            className={styles.genBtn}
-            onClick={generateSession}
-            disabled={loading}
-          >
-            <i className="ti ti-sparkles" aria-hidden="true" />
-            {loading ? 'Generating…' : aiResult[day] ? 'Regenerate' : 'AI session'}
-          </button>
+          {!isRunTag && (
+            <button
+              className={styles.genBtn}
+              onClick={generateSession}
+              disabled={loading}
+            >
+              <i className="ti ti-sparkles" aria-hidden="true" />
+              {loading ? 'Generating…' : aiResult[day] ? 'Regenerate' : 'AI session'}
+            </button>
+          )}
         </div>
 
         {loading && (
@@ -109,7 +150,7 @@ export default function WeekScreen() {
           </div>
         )}
 
-        {!loading && aiResult[day] && (
+        {!loading && !isRunTag && aiResult[day] && (
           <div className={styles.aiBox}>
             <div className={styles.aiBadge}>
               <i className="ti ti-sparkles" aria-hidden="true" /> AI-generated session
@@ -121,7 +162,7 @@ export default function WeekScreen() {
           </div>
         )}
 
-        {!loading && !aiResult[day] && currentSession.blocks.map((block, bi) => (
+        {!loading && (isRunTag || !aiResult[day]) && currentSession.blocks.map((block, bi) => (
           <SessionBlock key={bi} block={block} defaultOpen={bi === 0} />
         ))}
       </div>

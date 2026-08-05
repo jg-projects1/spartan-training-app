@@ -53,7 +53,7 @@
 
 .dayGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   padding: 0 12px;
   margin-bottom: 12px;
