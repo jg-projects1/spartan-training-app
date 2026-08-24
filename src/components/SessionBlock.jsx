@@ -1,8 +1,26 @@
 import { useState } from 'react'
+import { getLog, getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.js'
 import styles from './SessionBlock.module.css'
 
-export default function SessionBlock({ block, defaultOpen = false }) {
+export default function SessionBlock({ block, defaultOpen = false, logKey }) {
   const [open, setOpen] = useState(defaultOpen)
+  const [log, setLog] = useState(getLog)
+
+  // logKey identifies this exact session (week + day) so entries don't collide across different days/weeks
+  const canLog = !!logKey
+
+  function toggle(exerciseName) {
+    const existing = canLog ? getEntry(log, logKey.week, logKey.day, exerciseName) : null
+    if (existing) {
+      setLog(removeEntry(logKey.week, logKey.day, exerciseName))
+    } else {
+      setLog(upsertEntry(logKey.week, logKey.day, exerciseName, '', ''))
+    }
+  }
+
+  function updateWeight(exerciseName, weight) {
+    setLog(upsertEntry(logKey.week, logKey.day, exerciseName, weight, ''))
+  }
 
   return (
     <div className={styles.block}>
@@ -28,24 +46,42 @@ export default function SessionBlock({ block, defaultOpen = false }) {
 
       {open && (
         <div className={styles.body}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Exercise</th>
-                <th>Volume</th>
-                <th>Cue</th>
-              </tr>
-            </thead>
-            <tbody>
-              {block.exercises.map((ex, i) => (
-                <tr key={i}>
-                  <td className={styles.exName}>{ex[0]}</td>
-                  <td className={styles.exVol}>{ex[1]}</td>
-                  <td className={styles.exCue}>{ex[2]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {block.exercises.map((ex, i) => {
+            const name = ex[0]
+            const entry = canLog ? getEntry(log, logKey.week, logKey.day, name) : null
+            const done = !!entry
+            return (
+              <div key={i} className={`${styles.exRow} ${done ? styles.exRowDone : ''}`}>
+                <button
+                  className={styles.checkbox}
+                  onClick={() => canLog && toggle(name)}
+                  aria-label={done ? 'Mark not done' : 'Mark done'}
+                  disabled={!canLog}
+                >
+                  {done && <i className="ti ti-check" style={{ fontSize: 13 }} aria-hidden="true" />}
+                </button>
+                <div className={styles.exInfo}>
+                  <div className={styles.exTop}>
+                    <span className={styles.exName}>{name}</span>
+                    <span className={styles.exVol}>{ex[1]}</span>
+                  </div>
+                  <span className={styles.exCue}>{ex[2]}</span>
+                  {done && canLog && (
+                    <div className={styles.weightRow}>
+                      <input
+                        className={styles.weightInput}
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="Weight used (optional)"
+                        value={entry.weight}
+                        onChange={e => updateWeight(name, e.target.value)}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

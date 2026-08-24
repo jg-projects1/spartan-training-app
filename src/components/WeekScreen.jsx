@@ -24,9 +24,19 @@ function phaseIndex(week) {
   return 2                   // Peak:  weeks 26-35
 }
 
+// Training plan starts Monday 24 Aug 2026 — used to auto-select the current week on load
+const PLAN_START = new Date(2026, 7, 24) // month is 0-indexed, so 7 = August
+
+function currentWeekFromToday(totalWeeks) {
+  const now = new Date()
+  const diffDays = Math.floor((now - PLAN_START) / (1000 * 60 * 60 * 24))
+  const week = Math.floor(diffDays / 7) + 1
+  return Math.min(Math.max(week, 1), totalWeeks)
+}
+
 export default function WeekScreen() {
   const [day, setDay] = useState(0)
-  const [week, setWeek] = useState(1)
+  const [week, setWeek] = useState(() => currentWeekFromToday(RUN_WEEKS.length))
   const [aiResult, setAiResult] = useState({})
   const [loading, setLoading] = useState(false)
 
@@ -107,6 +117,17 @@ export default function WeekScreen() {
     <div className={styles.screen}>
       <div className={styles.header}>
         <h1 className={styles.appName}>Marathon Training</h1>
+        <div className={styles.progressRow}>
+          <div className={styles.progressTrack}>
+            <div
+              className={styles.progressFill}
+              style={{ width: `${(clampedWeek / RUN_WEEKS.length) * 100}%` }}
+            />
+          </div>
+          <span className={styles.progressLabel}>
+            Week {clampedWeek} of {RUN_WEEKS.length} · {RUN_WEEKS.length - clampedWeek} to go
+          </span>
+        </div>
       </div>
 
       <div className={styles.dayGrid}>
@@ -119,19 +140,11 @@ export default function WeekScreen() {
               onClick={() => setDay(i)}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
-              <i className={`ti ${d.icon}`} style={{ fontSize: 18, color: col.text, margin: '4px 0' }} aria-hidden="true" />
-              <span className={styles.dayName}>{d.title}</span>
-              <span className={styles.dayTag} style={{ background: col.bg, color: col.text }}>
-                {d.tag}
-              </span>
+              <i className={`ti ${d.icon}`} style={{ fontSize: 16, color: col.text }} aria-hidden="true" />
+              <span className={styles.dayDot} style={{ background: col.text }} />
             </button>
           )
         })}
-      </div>
-
-      <div className={styles.kitBar}>
-        <i className="ti ti-tool" style={{ fontSize: 14 }} aria-hidden="true" />
-        Barbell (100kg max) · Light DBs · 18kg box · Bands · Pull-up bar · Platform · Farm implements
       </div>
 
       <div className={styles.sessionPanel}>
@@ -189,7 +202,12 @@ export default function WeekScreen() {
         )}
 
         {!loading && (isRunTag || !aiResult[day]) && currentSession.blocks.map((block, bi) => (
-          <SessionBlock key={bi} block={block} defaultOpen={bi === 0} />
+          <SessionBlock
+            key={bi}
+            block={block}
+            defaultOpen={bi === 0}
+            logKey={{ week: clampedWeek, day: `${day}-${currentDay.tag}` }}
+          />
         ))}
       </div>
     </div>
