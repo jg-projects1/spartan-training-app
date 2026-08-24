@@ -15,10 +15,13 @@ const DAY_COLORS = {
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
+// tags that are periodized by training phase rather than a week-by-week rotation
+const PHASE_BASED_TAGS = new Set(['strength', 'spartan', 'run-easy', 'run-quality', 'run-easy2'])
+
 function phaseIndex(week) {
-  if (week <= 12) return 0
-  if (week <= 26) return 1
-  return 2
+  if (week <= 11) return 0   // Base:  weeks 1-11
+  if (week <= 25) return 1   // Build: weeks 12-25
+  return 2                   // Peak:  weeks 26-35
 }
 
 export default function WeekScreen() {
@@ -30,33 +33,52 @@ export default function WeekScreen() {
   const currentDay = DAYS[day]
   const isRunTag = currentDay.tag.startsWith('run-')
   const isLongRun = currentDay.tag === 'run-long'
-  const isPhaseRun = currentDay.tag === 'run-easy' || currentDay.tag === 'run-quality' || currentDay.tag === 'run-easy2'
+  const isPhaseBased = PHASE_BASED_TAGS.has(currentDay.tag)
 
   const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
   const runWeek = RUN_WEEKS[clampedWeek - 1]
   const pIdx = phaseIndex(clampedWeek)
 
-  const longRunSession = runWeek ? {
-    blocks: [{
-      name: `${runWeek.t} — ${runWeek.km} km`,
-      sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
-      badge: runWeek.p,
-      color: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
-      exercises: [
-        ['Session', `${runWeek.km} km`, runWeek.d],
-      ],
-    }],
-  } : null
+  const peakMobility = pIdx === 2  // Peak phase: extra emphasis on the areas that break down under high mileage
 
-  const sessionIndex = (week - 1) % 8
+  const longRunSession = runWeek ? {
+    blocks: [
+      {
+        name: `${runWeek.t} — ${runWeek.km} km`,
+        sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
+        badge: runWeek.p,
+        color: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+        exercises: [
+          ['Session', `${runWeek.km} km`, runWeek.d],
+        ],
+      },
+      {
+        name: 'Post-run mobility',
+        sub: peakMobility ? '12 min — Peak phase, extra calf/IT band focus' : '10 min',
+        badge: 'Recovery',
+        color: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
+        exercises: peakMobility ? [
+          ['90/90 hip stretch', '90s/side', 'Hip priority after the week\'s biggest session'],
+          ['Calf stretch against wall', '90s/side', 'High-mileage weeks load the Achilles most — don\'t skip this'],
+          ['IT band foam roll or side-lying stretch', '60s/side', 'Common breakdown point once weekly volume peaks'],
+          ['Legs up the wall', '3 min', 'Passive drainage after the long run'],
+        ] : [
+          ['90/90 hip stretch', '90s/side', 'Hip priority after the week\'s biggest session'],
+          ['Calf stretch against wall', '60s/side', 'Achilles care'],
+          ['Quad stretch, standing', '60s/side', 'Balance if needed'],
+        ],
+      },
+    ],
+  } : null
 
   let currentSession
   if (isLongRun) {
     currentSession = longRunSession
-  } else if (isPhaseRun) {
+  } else if (isPhaseBased) {
     currentSession = currentDay.sessions[pIdx]
   } else {
-    currentSession = currentDay.sessions[sessionIndex]
+    // mobility is the only remaining day type that still rotates by week
+    currentSession = currentDay.sessions[(week - 1) % 8]
   }
 
   async function generateSession() {
@@ -109,7 +131,7 @@ export default function WeekScreen() {
 
       <div className={styles.kitBar}>
         <i className="ti ti-tool" style={{ fontSize: 14 }} aria-hidden="true" />
-        Barbell (100kg max) · Light DBs · 18kg box · Bands · Pull-up bar · Platform
+        Barbell (100kg max) · Light DBs · 18kg box · Bands · Pull-up bar · Platform · Farm implements
       </div>
 
       <div className={styles.sessionPanel}>
@@ -121,13 +143,17 @@ export default function WeekScreen() {
             <button className={styles.weekBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))}>›</button>
           </div>
           <span className={styles.sessionBadge}>
-            {isLongRun ? `Week ${clampedWeek} of ${RUN_WEEKS.length}` : isPhaseRun ? runWeek.p + ' phase' : `Session ${sessionIndex + 1} of 8`}
+            {runWeek?.date ? `w/c ${runWeek.date}` : ''}
           </span>
         </div>
         <div className={styles.sessionHeader}>
           <div>
             <h2 className={styles.sessionTitle}>{currentDay.title}</h2>
-            <p className={styles.sessionMeta}>{isRunTag ? `${runWeek.p} phase · Week ${clampedWeek}` : currentDay.meta}</p>
+            <p className={styles.sessionMeta}>
+              {isRunTag || isPhaseBased
+                ? `${runWeek.p} phase · Week ${clampedWeek} · w/c ${runWeek.date}`
+                : currentDay.meta}
+            </p>
           </div>
           {!isRunTag && (
             <button
