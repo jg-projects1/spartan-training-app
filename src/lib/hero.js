@@ -28,15 +28,3 @@ export function heroStat(session, tag, runWeek) {
   }
   return { value: String(total), unit: 'min' }
 }
-
-// One short line under the title: the main run cue, or the lifts and blocks in the session
-export function heroLine(session, tag) {
-  if (tag === 'rest') return 'Sleep, eat well, enjoy the day.'
-  if (tag.startsWith('run-')) {
-    const ex = session.blocks[0].exercises.slice().reverse().find(e => e[2] && e[2].length > 12) || session.blocks[0].exercises[0]
-    return ex ? ex[2] : ''
-  }
-  const skip = new Set(['Warm-up', 'Start', 'Finish', 'Recovery'])
-  const names = session.blocks.map(b => b.badge).filter(b => !skip.has(b))
-  return names.join(', ')
-}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DAYS, RUN_WEEKS, PLAN_START } from '../data.js'
 import { getSwaps, setSwap, getLog, dayProgress, setMany } from '../lib/trainingLog.js'
-import { heroStat, heroLine } from '../lib/hero.js'
+import { heroStat } from '../lib/hero.js'
 import RouteStrip from './RouteStrip.jsx'
 import RouteScreen from './RouteScreen.jsx'
 import SessionBlock from './SessionBlock.jsx'
@@ -168,7 +168,7 @@ export default function WeekScreen({ onRest }) {
   const allDone = sessionNames.length > 0 && ticked === sessionNames.length
   const stat = heroStat(currentSession, isRest ? 'rest' : DAYS[source].tag, runWeek)
   const statLen = stat ? stat.value.length : 0
-  const statSize = statLen <= 2 ? 128 : statLen <= 4 ? 96 : 68
+  const statSize = statLen <= 2 ? 56 : 40
   const weekStart = new Date(PLAN_START.getFullYear(), PLAN_START.getMonth(), PLAN_START.getDate() + (clampedWeek - 1) * 7 + day)
   const dateTitle = weekStart.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })
 
@@ -235,17 +235,15 @@ export default function WeekScreen({ onRest }) {
       </p>
 
       <section className={styles.hero} aria-label="Session">
-        <div className={styles.heroMeta}>
-          <span>{DAY_LABELS[day]} · {isRest ? 'Rest' : runWeek.p + ' phase'}</span>
+        <div className={styles.heroRow}>
+          <h2 className={styles.heroTitle}>{sessionTitle}</h2>
+          {stat && (
+            <div className={styles.heroStat} aria-label={`${stat.value} ${stat.unit}`}>
+              <span className={styles.heroNum} style={{ fontSize: statSize }}>{stat.value}</span>
+              <span className={styles.heroUnit}>{stat.unit}</span>
+            </div>
+          )}
         </div>
-        {stat && (
-          <div className={styles.heroStat}>
-            <span className={styles.heroNum} style={{ fontSize: statSize }}>{stat.value}</span>
-            <span className={styles.heroUnit}>{stat.unit}</span>
-          </div>
-        )}
-        <h2 className={`${styles.heroTitle} ${stat ? '' : styles.heroTitleBig}`}>{sessionTitle}</h2>
-        <p className={styles.heroSub}>{heroLine(currentSession, isRest ? 'rest' : DAYS[source].tag)}</p>
         <div className={styles.perf} />
         <div className={styles.heroActions}>
           <button className={`${styles.doneBtn} ${allDone ? styles.doneBtnOn : ''}`} onClick={toggleAll} aria-pressed={allDone}>

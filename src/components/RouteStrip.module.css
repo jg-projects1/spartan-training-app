@@ -30,7 +30,7 @@
 .lab {
   position: absolute;
   top: 2px;
-  transform: translateX(-35%);
+  transform: translateX(calc(-100% - 10px));
   white-space: nowrap;
 }
 
