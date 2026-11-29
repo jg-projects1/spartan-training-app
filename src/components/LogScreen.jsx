@@ -203,6 +203,7 @@ export default function LogScreen() {
           )}
         </div>
       )}
+      <p className={styles.version}>Version {__BUILD_ID__} · built {__BUILD_DATE__}</p>
     </div>
   )
 }

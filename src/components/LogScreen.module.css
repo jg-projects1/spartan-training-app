@@ -220,3 +220,10 @@ button.item:active { background: var(--bg2); }
   margin-top: 8px;
   min-height: 1em;
 }
+
+.version {
+  font-size: 11px;
+  color: var(--text2);
+  text-align: center;
+  margin-top: 16px;
+}

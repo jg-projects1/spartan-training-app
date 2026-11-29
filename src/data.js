@@ -1,15 +1,3 @@
-export const EQUIPMENT_CONTEXT = `
-Available equipment · use ONLY these:
-- Barbell + bumper plates: 2×5kg, 2×10kg, 2×15kg, 2×20kg, 2×25kg. Bar = 20kg. Max load = 100kg.
-- Adjustable dumbbells: max ~7kg each. Accessory/isolation only.
-- 18kg box with handles: kettlebell substitute · swings, goblet squats, zercher carries.
-- Resistance bands: warm-up, prehab, face pulls, band-assisted pull-ups.
-- Pull-up bar: pull-ups, chin-ups, towel pull-ups (rope climb sim), dead hangs.
-- Platform: elevated split squats, step-ups, incline/decline push-ups, calf raises.
-- Yoga mat: all floor work.
-- NO kettlebells, NO bench, NO cables, NO machines.
-`.trim()
-
 export const PHASES = [
   { name: 'Marathon base', weeks: 'Weeks 1-7' },
   { name: 'Marathon build and peak', weeks: 'Weeks 8-18' },
@@ -26,57 +14,6 @@ const C = {
   blue: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
   green: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
 }
-
-const UPPER = [
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Band pull-aparts','3×15','Scapular retraction'],['Arm circles + thoracic CARs','2 min','Full shoulder range'],['Barbell good morning','2×10 @ 20kg','Hip hinge activation']]},
-    { name:'Main A · push',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','4×5–6, 2 min','40–50kg · Ribs down, brace'],['Platform push-up (feet elevated)','3×12','Decline angle · upper chest'],['Pike push-up (feet on platform)','3×8','Shoulder stability for obstacles']]},
-    { name:'Main B · pull',sub:'Pull-up bar + bands · 20 min',badge:'Pull',color:C.purple,exercises:[['Pull-up (weighted or band-assisted)','4×5–6, 2 min','Dead hang, 3-sec negative'],['Towel pull-up (rope climb sim)','3×4–5, 90s','Drape towel over bar, grip both ends'],['Band face pull','3×15, 60s','Rear delt + external rotation']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB lateral raise','3×15 @ 5–7kg','Controlled · no swinging'],['Dead bug','3×10/side','Lower back flat, exhale on extend'],["Child's pose hold",'90 sec','Decompress spine']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Band dislocates','2×10','Full shoulder range · slow'],['Thoracic extension over rolled mat','60 sec','Open chest before pressing'],['Scapular pull-up hangs','3×8','Depress blades on the bar']]},
-    { name:'Main A · push (volume)',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','5×4, 2 min','50–55kg · Heavier than week A'],['Close-grip push-up','4×10','Elbows close to ribs · tricep focus'],['DB front raise','3×12 @ 5–7kg','Anterior delt · control the negative']]},
-    { name:'Main B · pull (volume)',sub:'Pull-up bar + bands · 20 min',badge:'Pull',color:C.purple,exercises:[['Chin-up (supinated grip)','4×6, 2 min','Palms facing · more bicep involvement'],['Band pull-apart + external rotation','3×15','Posture work · two movements in one'],['Dead hang','3×30 sec','Grip endurance · relax shoulders']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB reverse fly','3×15 @ 5kg','Bend forward, squeeze rear delts'],['Bird-dog','3×10/side','Pelvis level · 2 sec hold'],['Doorway chest stretch (band)','60s/side','Counterbalance the pressing']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Jumping jacks','1 min','Raise heart rate gently'],['Band pull-aparts','2×15','Scapular prep'],['Wall slide','2×10','Arms slide up wall · overhead mobility']]},
-    { name:'Main A · push (strength)',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','6×3, 2 min','55–60kg · Heavy triples'],['Push-up to downward dog','3×10','Push-up then pike · shoulder mobility'],['Barbell floor press','3×8 @ 40kg','Lie on mat, press from floor']]},
-    { name:'Main B · pull (strength)',sub:'Pull-up bar · 20 min',badge:'Pull',color:C.purple,exercises:[['Weighted pull-up','5×3–4, 2 min','Add maximum weight possible'],['Towel pull-up','4×4, 90s','Thick grip · max effort each rep'],['Band straight-arm pulldown','3×15','Lat isolation · arms straight to hips']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB lateral raise','4×12 @ 5–7kg','Pause 1 sec at top'],['Dead bug','3×10/side','Slow · 3 sec each direction'],['Thread the needle','10/side','Thoracic rotation']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Arm swings across body','1 min','Loosen shoulder capsule'],['Band pull-aparts','3×12','Scapular activation'],['Push-up hold (bottom position)','3×10 sec','Chest to floor, brace core']]},
-    { name:'Main A · push (hypertrophy)',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','4×8, 90s','40–45kg · Higher reps, feel the burn'],['Platform decline push-up','3×15','Feet on platform · upper chest'],['DB overhead press','3×10 @ 7kg','Wider ROM than barbell']]},
-    { name:'Main B · pull (hypertrophy)',sub:'Pull-up bar + bands · 20 min',badge:'Pull',color:C.purple,exercises:[['Pull-up (band-assisted)','4×8–10, 90s','Higher reps · full range each rep'],['Band row (anchor to door)','3×15/side','Single arm · elbow to hip'],['Band face pull','4×15','External rotation · elbows high']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB curl','3×12 @ 7kg','Bicep strength for rope climbs'],['Glute bridge','3×15','Lower back decompression'],["Child's pose to cobra flow",'90 sec','Gentle spinal decompression']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Band pull-aparts','3×15','Scapular activation'],['Overhead band stretch','60s/side','Lat and shoulder mobility'],['Scapular pull-up','2×10','Activate lats before pulling']]},
-    { name:'Main A · push (wave)',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','3×5→3×3→3×1','Wave load: increase weight each mini-set'],['Archer push-up','3×6/side','One arm wide, one bent · unilateral'],['Pike push-up + hold','3×8+5s','Hold lockout · shoulder stability']]},
-    { name:'Main B · pull (wave)',sub:'Pull-up bar · 20 min',badge:'Pull',color:C.purple,exercises:[['Pull-up','3×5→3×3→3×1','Wave load: add weight each mini-set'],['L-sit hang','3×15 sec','Legs straight · core + grip'],['Band pull-apart behind neck','3×12','Rear delt + rotator cuff']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB lateral raise','3×15 @ 5kg','Strict form · no momentum'],['Dead bug','3×10/side','Lower back stays flat'],['Supine twist stretch','60s/side','Gentle spinal rotation']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Arm circles forward + back','1 min','Full shoulder rotation'],['Band pull-aparts','2×15','Posture reset'],['Inchworm to push-up','2×6','Full body warm-up']]},
-    { name:'Main A · push (endurance)',sub:'Barbell + bodyweight · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell overhead press','3×10, 90s','40kg · Endurance · keep tension'],['Push-up cluster','4×5+5+5 (10s rest)','Three mini-sets · volume'],['DB Arnold press','3×10 @ 7kg','Rotate palms · full delt activation']]},
-    { name:'Main B · pull (endurance)',sub:'Pull-up bar + bands · 20 min',badge:'Pull',color:C.purple,exercises:[['Pull-up cluster','4×3+3+3 (10s rest)','More volume · obstacle endurance'],['Towel pull-up','3×5, 90s','Grip endurance · slow negative'],['Band bicep curl','3×15','Stand on band, curl both arms']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB reverse curl','3×12 @ 5kg','Pronated grip · forearm strength'],['Bird-dog','3×10/side','Lumbar stability'],["Child's pose hold",'90 sec','Decompress spine']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Band pull-aparts','3×15','Scapular activation'],['Thoracic CARs','5/side','Controlled articular rotation'],['Dead hang','2×20 sec','Decompress before loading']]},
-    { name:'Main A · push (Spartan focus)',sub:'Barbell · 20 min',badge:'Push',color:C.purple,exercises:[['Barbell push press','4×5, 2 min','50–60kg · Leg drive · obstacle power'],['Handstand hold (wall)','3×15–20 sec','Invert · shoulder stability'],['Pike push-up','3×10','Overhead strength without barbell']]},
-    { name:'Main B · pull (Spartan focus)',sub:'Pull-up bar · 20 min',badge:'Pull',color:C.purple,exercises:[['Muscle-up attempt / jumping muscle-up','4×3','Transition pull to dip · obstacle skill'],['Towel pull-up','4×5, 90s','Rope climb · thick grip max effort'],['Hanging knee raise','3×12','Core + grip endurance']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB lateral raise','3×15 @ 5–7kg','Controlled · no momentum'],['Dead bug','3×10/side','Slow and deliberate'],['Doorway chest stretch','60s/side','Pec minor release']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Band pull-aparts','3×15','Open chest, retract scapulae'],['Cat-cow','10 reps','Spinal mobility before loading'],['Push-up to T-rotation','2×6/side','Thoracic rotation + push prep']]},
-    { name:'Main A · push (deload)',sub:'Barbell · 20 min',badge:'Deload',color:C.purple,exercises:[['Barbell overhead press','3×6 @ 80% effort','Leave 2 reps in tank'],['Diamond push-up','3×10','Tricep emphasis · hands close'],['DB press neutral grip','3×10 @ 7kg','Palms facing · shoulder friendly']]},
-    { name:'Main B · pull (deload)',sub:'Pull-up bar + bands · 20 min',badge:'Deload',color:C.purple,exercises:[['Pull-up','3×6 @ 80% effort','Comfortable · technique focus'],['Band pull-apart','4×15','High volume · shoulder health'],['Inverted row (under bar)','3×10','Lie under bar, pull chest up']]},
-    { name:'Accessory + back care',sub:'10 min',badge:'Finish',color:C.accent,exercises:[['DB shrug','3×15 @ 7kg','Trap strength · Spartan carries'],['Dead bug','3×10/side','Non-negotiable · every week'],["Child's pose hold",'2 min','Full decompression']]},
-  ]},
-]
 
 // SPARTAN (hybrid conditioning) · periodized by phase. Explosive/impact work drops out in Peak
 // to protect legs for the big weekend long runs; race-specific movement patterns stay.
@@ -108,57 +45,6 @@ const SPARTAN_PEAK = [
   ]},
 ]
 
-
-const LOWER = [
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','10/side slow','Full controlled range'],['Cossack squat (bodyweight)','2×8/side','Lateral mobility'],['Glute bridge march','2×10/side','Pelvic stability']]},
-    { name:'Main A · squat',sub:'Barbell + platform · 22 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','4×5–6, 2 min','60–80kg · Knees out, brace, depth'],['Platform Bulgarian split squat','3×8/side, 90s','Rear foot elevated · best single-leg'],['Jump squat (bodyweight)','3×6','Explosive · obstacle power']]},
-    { name:'Main B · hinge + carries',sub:'Barbell + 18kg box · 20 min',badge:'Hinge',color:C.purple,exercises:[['Barbell Romanian deadlift','4×8, 90s','60–70kg · Bar close, hamstring pull'],['18kg box swing (KB sub)','3×15, 60s','Hip snap · arms are hooks'],['Platform single-leg calf raise','3×15/side','Full ROM · Achilles resilience']]},
-    { name:'Lower back prehab',sub:'10 min · non-negotiable',badge:'Prehab',color:C.blue,exercises:[['Bird-dog','3×10/side, 2s hold','Pelvis level · no rotation'],['Dead bug','3×10/side','Lumbar flat the entire time'],['Hip flexor lunge stretch','60s/side','Running prep + back release']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Leg swings front/back','10/side','Hamstring and hip flexor prep'],['Bodyweight squat','2×10','Pattern rehearsal'],['Glute bridge','2×12','Posterior chain activation']]},
-    { name:'Main A · squat (volume)',sub:'Barbell · 22 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','5×5, 2 min','65–75kg · Volume focus'],['Platform step-up','3×10/side','Controlled · knee tracks over toe'],['Barbell front squat','3×6 @ 50kg','Upright torso · quad dominant']]},
-    { name:'Main B · hinge (volume)',sub:'Barbell + 18kg box · 20 min',badge:'Hinge',color:C.purple,exercises:[['Barbell conventional deadlift','4×5 @ 80–90kg','Full pull · max posterior chain'],['18kg box goblet squat','3×12','Hold at chest · upright pattern'],['Single-leg calf raise','3×15/side','3-sec lowering · Achilles']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Dead bug','3×10/side','Lumbar flat · exhale on extend'],['Glute bridge hold','3×30s','Isometric · posterior endurance'],['Supine figure-4 stretch','60s/side','Piriformis release']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','8/side','Full hip rotation'],['Lateral band walk','2×10/side','Glute med activation'],['Inchworm to squat','5 reps','Full body mobility']]},
-    { name:'Main A · squat (strength)',sub:'Barbell · 22 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','6×3, 2 min','80–90kg · Heavy triples · max strength'],['Barbell pause squat','3×4 @ 60kg','2-sec pause · strength off the hole'],['Platform jump squat','3×5','Explosive contrast after heavy loading']]},
-    { name:'Main B · hinge (strength)',sub:'Barbell · 20 min',badge:'Hinge',color:C.purple,exercises:[['Barbell deadlift','5×3 @ 85–95kg','Heavy pulls · posterior chain max'],['Barbell good morning','3×8 @ 40kg','Hip hinge with load · spinal erectors'],['Platform calf raise (both legs)','3×20','High reps · running endurance']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Bird-dog','3×10/side, 2s','Extra important after heavy deadlifts'],['Dead bug','3×10/side','Lower back reset'],["Child's pose hold",'2 min','Decompress after heavy loading']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Cossack squat bodyweight','2×8/side','Lateral mobility'],['Hip flexor lunge','60s/side','Open hip flexors'],['Bodyweight squat hold','2×10s','Bottom position mobility']]},
-    { name:'Main A · unilateral focus',sub:'Barbell + platform · 22 min',badge:'Unilateral',color:C.purple,exercises:[['Platform Bulgarian split squat','4×8/side, 90s','Primary · loaded with barbell'],['Platform step-up','3×10/side','Knee stability'],['Single-leg squat to platform','3×6/side','Sit back onto platform · pistol progression']]},
-    { name:'Main B · posterior chain',sub:'Barbell + 18kg box · 20 min',badge:'Posterior',color:C.purple,exercises:[['Barbell Romanian deadlift','4×10 @ 55kg','Higher reps · hamstring hypertrophy'],['18kg box swing','4×12','Power endurance · hip snap'],['Nordic curl (band-assisted)','3×5','Hamstring eccentric · injury prevention']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Dead bug','3×10/side','Lumbar stability'],['Side-lying clamshell','3×15/side','Glute med · knee health'],['Hip flexor lunge stretch','90s/side','Extended · running prep']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','10/side','Full hip range'],['Glute bridge march','2×10/side','Glute activation'],['Lateral leg swing','10/side','Adductor prep']]},
-    { name:'Main A · squat (wave)',sub:'Barbell · 22 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','3×5→3×3→3×1','Wave: increase weight each mini-set'],['Pause squat','3×4 @ 65kg','3-sec pause · strength from the hole'],['Jump squat','3×5','Contrast · explosive after heavy']]},
-    { name:'Main B · hinge (wave)',sub:'Barbell + 18kg box · 20 min',badge:'Hinge',color:C.purple,exercises:[['Barbell deadlift','3×4→3×2→3×1','Wave load · peak at near-max single'],['18kg box swing','3×15','Power endurance · hip snap'],['Calf raise both legs (platform)','3×20','Ankle resilience']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Bird-dog','3×10/side','Post-heavy-lift priority'],['Dead bug','3×10/side','Lumbar reset'],['Supine knee hugs','10 reps','Decompression after max effort']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Bodyweight squat','2×10','Pattern rehearsal'],['Hip flexor lunge + rotation','6/side','Full hip and thoracic prep'],['Lateral band walk','2×10/side','Glute med']]},
-    { name:'Main A · squat (hypertrophy)',sub:'Barbell · 22 min',badge:'Squat',color:C.purple,exercises:[['Barbell back squat','4×10 @ 60kg','High reps · quad hypertrophy'],['Platform Bulgarian split squat','3×10/side','Bodyweight · feel the burn'],['Barbell hack squat','3×8 @ 50kg','Barbell behind legs · quad isolation']]},
-    { name:'Main B · hinge (hypertrophy)',sub:'Barbell + 18kg box · 20 min',badge:'Hinge',color:C.purple,exercises:[['Barbell Romanian deadlift','4×12 @ 50kg','High reps · hamstring pump'],['18kg box goblet squat','3×15','High reps · glute and quad burn'],['Single-leg calf raise','4×15/side','Slow negative · max Achilles load']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Dead bug','3×10/side','Lumbar flat · breathe out on extend'],['Glute bridge hold','3×30s','Isometric endurance'],['Hip flexor lunge stretch','90s/side','Extended · post high-rep session']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Hip CARs','10/side','Full rotation · control throughout'],['Cossack squat','2×6/side','Lateral mobility'],['Jump squat practice','5 reps','Prep nervous system for explosive work']]},
-    { name:'Main A · Spartan lower',sub:'Barbell + platform · 22 min',badge:'Spartan',color:C.purple,exercises:[['Barbell back squat','4×5 @ 75kg','Strength base for obstacle power'],['Platform jump to step-up','3×6','Jump then step · climbing sim'],['Barbell lunge (walking)','3×8/side @ 40kg','Trail running prep']]},
-    { name:'Main B · power hinge',sub:'Barbell + 18kg box · 20 min',badge:'Power',color:C.purple,exercises:[['Barbell deadlift','5×3 @ 85kg','Fast concentric · power intent'],['18kg box swing','4×10','Max hip snap · power endurance'],['Jump to platform','3×5','Plyometric · obstacle power']]},
-    { name:'Lower back prehab',sub:'10 min',badge:'Prehab',color:C.blue,exercises:[['Bird-dog','3×10/side','Lumbar stability'],['Dead bug','3×10/side','Deep core reset'],["Child's pose to cobra",'90 sec','Spinal decompression flow']]},
-  ]},
-  { blocks: [
-    { name:'Warm-up',sub:'5 min',badge:'Warm-up',color:C.teal,exercises:[['Bodyweight squat','2×8','Easy movement · deload week'],['Hip CARs','5/side','Joint health focus'],['Glute bridge','2×10','Activation not intensity']]},
-    { name:'Main A · squat (deload)',sub:'Barbell · 20 min',badge:'Deload',color:C.purple,exercises:[['Barbell back squat','3×5 @ 60% effort','Light · technique focus'],['Platform step-up','3×8/side','Bodyweight · joint care'],['Bodyweight lunge','3×10/side','Easy · restore pattern']]},
-    { name:'Main B · hinge (deload)',sub:'Barbell + 18kg box · 18 min',badge:'Deload',color:C.purple,exercises:[['Barbell Romanian deadlift','3×8 @ 50kg','Light · movement quality'],['18kg box swing','3×10','Comfortable · not max effort'],['Single-leg calf raise','3×12/side','Slow · joint health']]},
-    { name:'Lower back prehab',sub:'12 min · extended deload care',badge:'Prehab',color:C.blue,exercises:[['Bird-dog','3×10/side','Slow and controlled'],['Dead bug','3×10/side','Lower back care'],['90/90 hip stretch','90s/side','Full deload recovery'],["Child's pose hold",'2 min','Spinal decompression']]},
-  ]},
-]
 
 // FULLBODY · periodized by phase, not week-rotation. Volume tapers as running load climbs.
 const FULLBODY_BASE = [
@@ -244,17 +130,6 @@ const QUALITY_THU = [
   { blocks: [{ name:'Recovery · no quality this week',sub:'Thursday · optional',badge:'Recovery',color:C.teal,exercises:[['Easy jog or rest','0–5 km','Only if the legs feel fresh. No hard efforts yet.']]}]},
   { blocks: [{ name:'Hill session · Ultra build',sub:'Thursday · climbing strength',badge:'Hills',color:C.accent,exercises:[['Warm-up jog','10 min easy','Zone 1'],['Hill repeats','6–8 × 90 sec uphill','Hard but controlled. Walk or jog down to recover. Short on time? Do 4–5.'],['Cool-down jog','10 min easy','Active recovery']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after hard effort'],['Calf stretch','60s/side','Achilles care after climbing']]}]},
   { blocks: [{ name:'Easy run + strides · Ultra taper',sub:'Thursday · stay sharp',badge:'Sharpen',color:C.accent,exercises:[['Easy run','5 km, ~35 min','6:35–6:50/km. Relaxed.'],['Strides','4×20 sec','Quick and smooth, full recovery between']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority'],['Calf stretch','60s/side','Achilles care']]}]},
-]
-
-const RUN = [
-  { blocks: [{ name:'Easy run · 8 km',sub:'Zone 2 · base week 1',badge:'Zone 2',color:C.green,exercises:[['Warm-up walk/jog','5 min','Ease in gently'],['Easy run 8 km','~50–55 min','Fully conversational · speak full sentences'],['Cool-down walk','3–5 min','Let HR drop naturally']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after running'],['Quad stretch','60s/side','Anterior chain release'],['Thoracic rotation','10/side','Decompress spine']]}]},
-  { blocks: [{ name:'Easy run · 9 km',sub:'Zone 2 · base week 2',badge:'Zone 2',color:C.green,exercises:[['Warm-up walk','5 min','Start slower than you think'],['Easy run 9 km','~55–60 min','Conversational · 1km more than week 1'],['Cool-down walk','5 min','Full cool-down']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Always after running'],['Calf stretch against wall','60s/side','Achilles care'],['Supine hamstring band stretch','60s/side','Sciatic nerve release']]}]},
-  { blocks: [{ name:'Tempo intervals',sub:'Base week 3 · speed work begins',badge:'Tempo',color:C.accent,exercises:[['Warm-up jog','10 min easy','Zone 1 · very comfortable'],['6 km easy','~38 min','Conversational base'],['2×1 km tempo','Hard · short phrases only','90s walk recovery between'],['Cool-down walk','5 min','Let HR come down fully']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Priority after hard effort'],['Hip flexor lunge','60s/side','Release after tempo pace'],['Calf stretch','60s/side','Achilles care after fast running']]}]},
-  { blocks: [{ name:'Long run · 10 km (cutback)',sub:'Base week 4 · easy recovery run',badge:'Long run',color:C.green,exercises:[['Warm-up walk','5 min','Ease in · recovery week'],['Long run 10 km','~65–70 min','Slower than usual · true recovery pace'],['Cool-down walk','5–10 min','Extended cool-down']]},{ name:'Post-run mobility',sub:'15 min · extended',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','2 min/side','Extended · long run recovery'],['Supine hamstring stretch','90s/side','Full length release'],['Calf and ankle mobility','2 min','Foot and ankle care']]}]},
-  { blocks: [{ name:'Easy run + trail · 10 km',sub:'Base week 5 · add terrain',badge:'Zone 2',color:C.green,exercises:[['Warm-up walk','5 min','Especially important on terrain'],['Trail or hilly run 10 km','~60–70 min','Zone 2 · terrain slows you, that is fine'],['Cool-down walk','5 min','Watch footing when tired']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hips work harder on trails'],['Ankle circles','30s/side','Ankle care after uneven ground'],['Calf stretch','60s/side','Achilles care']]}]},
-  { blocks: [{ name:'Long run · 12 km',sub:'Base week 6 · first proper long run',badge:'Long run',color:C.green,exercises:[['Warm-up walk','5 min','Do not skip on long runs'],['Long run 12 km','~75–85 min','Easy · fuel at 6km mark'],['Cool-down walk','5–10 min','Walk more after longer runs']]},{ name:'Post-run mobility',sub:'15 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','2 min/side','Longer after longer run'],['Supine hamstring band stretch','90s/side','Full release'],['Glute stretch figure-4','60s/side','Piriformis care']]}]},
-  { blocks: [{ name:'Tempo run · 10 km',sub:'Build week 7 · sustained tempo',badge:'Tempo',color:C.accent,exercises:[['Warm-up jog','2 km easy','Full warm-up before tempo'],['Tempo 6 km','Comfortably hard · short phrases','Nose breathing · push but sustainable'],['Cool-down jog','2 km easy','Active recovery to finish']]},{ name:'Post-run mobility',sub:'10 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','90s/side','Hip priority after tempo'],['Hip flexor lunge','60s/side','Release after hard pace'],['Calf stretch','60s/side','Achilles care']]}]},
-  { blocks: [{ name:'Long run · 14 km',sub:'Build week 8 · serious mileage',badge:'Long run',color:C.green,exercises:[['Warm-up walk','5 min','Non-negotiable on long runs'],['Long run 14 km','~90–100 min','Easy · fuel at 7km, hydrate throughout'],['Cool-down walk','10 min','Extended · respect the distance']]},{ name:'Post-run mobility',sub:'15 min',badge:'Recovery',color:C.blue,exercises:[['90/90 hip stretch','2 min/side','Take your time'],['Supine hamstring stretch','90s/side','Full length'],['Calf and foot care','2 min/side','Use a ball or your hands']]}]},
 ]
 
 const MOB = [
@@ -390,25 +265,4 @@ export const RUN_WEEKS = [
   planWeek(41, 'Ultra Taper', 5, 'Taper', 14, 0, 26, 'About 1h40 easy. Sleep, food and kit checks this week.'),
   planWeek(42, 'Ultra Taper', 5, 'Taper', 10, 0, 20, 'About 1h10 easy. Legs should feel fresher and fresher.'),
   planWeek(43, 'Race', 5, 'Spartan Ultra race day', 50, 0, 12, 'Race day Sat 25 Sep. Start slower than feels necessary, walk the climbs, and eat and drink on a schedule from the start. Midweek: two easy 20–30 min jogs and an optional shakeout on Friday. Sunday: rest.'),
-]
-
-export const EXERCISES = [
-  { n:'Barbell back squat', c:'strength', t:['legs','quad','barbell'], d:'Primary lower body lift. Builds quad and glute power for hill running and obstacle clearance.', dt:'Loads with your kit: 60kg, 70kg, 80kg. Use bumper plates · safe to bail. Knees out, brace, full depth.' },
-  { n:'Barbell Romanian deadlift', c:'strength', t:['hamstrings','hinge','running'], d:'Hip-hinge essential. Builds hamstring length and posterior chain strength · the engine of uphill Spartan running.', dt:'50–70kg working range. Bar stays close to legs. Proud chest. Feel the hamstring pull at the bottom.' },
-  { n:'Barbell overhead press', c:'strength', t:['shoulders','press','obstacle'], d:'Primary push. Shoulder strength for obstacle wall clearance and loaded carries.', dt:'Start 40kg, build toward 60kg over 16 weeks. Strict press · no leg drive in base phase.' },
-  { n:'Barbell hang power clean', c:'strength', t:['power','full body','Spartan'], d:'Most Spartan-relevant barbell lift. Explosive triple extension · same pattern used scrambling over walls.', dt:'40–50kg. From mid-thigh. Ankle, knee, hip extension in sequence. Catch in quarter squat. 3 reps per set.' },
-  { n:'Weighted pull-up', c:'strength', t:['back','grip','obstacle'], d:'Non-negotiable for Spartan athletes. Race obstacles require pulling bodyweight repeatedly.', dt:'4 sets × 5–6 reps. Dead hang start, 3-sec negative. Too hard: band loop. Too easy: DB between feet.' },
-  { n:'Towel pull-up (rope climb sim)', c:'spartan', t:['grip','rope climb','lat'], d:'Drape a towel over the pull-up bar, grip both ends. Best rope climb simulator without a rope.', dt:'3 sets × 4–6 reps. Slow negative · grip is built on the way down. Progress: thicker towel.' },
-  { n:'18kg box zercher carry', c:'spartan', t:['bucket brigade','carry','core'], d:'Cradle the box in your elbows and walk. Most accurate bucket brigade simulation at home.', dt:'40–60 sec or laps. Chest tall, do not lean back. Awkward load mimics the Spartan bucket exactly.' },
-  { n:'18kg box swing', c:'spartan', t:['posterior chain','conditioning','KB sub'], d:'Kettlebell swing using the box handles. 18kg is a solid conditioning weight.', dt:'3 × 15 reps. Hip snap drives the swing · arms are hooks. Do not squat the swing.' },
-  { n:'Burpee to broad jump', c:'spartan', t:['Spartan penalty','conditioning','power'], d:'Spartan penalty is 30 burpees per failed obstacle. Train them to standard. Chest AND hips touch the floor.', dt:'Practice Spartan standard: feet together, chest and hips to floor simultaneously, jump with feet together.' },
-  { n:'Platform Bulgarian split squat', c:'strength', t:['single leg','quad','running'], d:'Rear foot on platform. Best single-leg strength exercise for runners and Spartan athletes.', dt:'3 × 8–10/side. Front knee tracks over second toe. Load with DBs or barbell in front rack.' },
-  { n:'Dead bug', c:'pilates', t:['core','lumbar stability','lower back'], d:'Pilates staple for lumbar stability. Trains deep core without spinal flexion · ideal for lower back pain.', dt:'Lower back must stay imprinted the entire movement. Exhale as you extend. Do this every single session.' },
-  { n:'Bird-dog', c:'pilates', t:['core','balance','lower back'], d:'Trains multifidus and transverse abdominis · the deep lumbar stabilisers. Transfers directly to running posture.', dt:'3 × 10/side. Hold 2 sec at extension. Pelvis must not rotate. Slow only.' },
-  { n:'90/90 hip stretch', c:'mobility', t:['hip flexors','rotation','running'], d:'Most important stretch in this program. Addresses hip internal and external rotation · root of most runner lower back tightness.', dt:'90 sec per side, 2–3 rounds. Both legs at 90°. Stay tall first. Non-negotiable after every run.' },
-  { n:'Jefferson curl', c:'unconventional', t:['spine mobility','hamstrings','resilience'], d:'Controlled weighted spinal flexion used by gymnasts and physios to build spinal resilience.', dt:'Barbell, very light (20kg max). Roll down vertebra by vertebra. Not for flare-up days.' },
-  { n:'Cossack squat', c:'unconventional', t:['hip mobility','adductors','obstacle'], d:'Deep lateral squat. Builds hip mobility for wall climbing and adductor strength neglected in most programs.', dt:'3 × 8/side. Use a band for counterbalance. Progress: hold 18kg box at chest.' },
-  { n:'Zone 2 easy run', c:'running', t:['aerobic base','endurance','fat burning'], d:'Conversational pace. Builds the aerobic engine that powers a 21km Spartan. Most athletes run this too fast.', dt:'Speak full sentences without pausing for breath. HR 60–70% max. If in doubt, slow down.' },
-  { n:'Hill repeats', c:'running', t:['Spartan hills','power','running strength'], d:'Spartan courses are hilly. Hill repeats build specific leg power · the most race-specific run session.', dt:'8 × 60–90 sec uphill at hard effort, walk down recovery. Start with 5 in base phase, build to 10.' },
-  { n:'Single-leg calf raise (platform)', c:'strength', t:['calf','ankle','running'], d:'Stand on the platform edge for full range. Best evidence-based exercise for Achilles and ankle resilience.', dt:'3 × 15–20/side, 3-sec lowering. Start bodyweight. Progress holding a DB. Twice a week minimum.' },
 ]

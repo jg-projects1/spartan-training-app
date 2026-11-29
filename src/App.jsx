@@ -4,6 +4,7 @@ import RunPlanScreen from './components/RunPlanScreen.jsx'
 import LogScreen from './components/LogScreen.jsx'
 import Icon from './components/Icon.jsx'
 import RestTimer from './components/RestTimer.jsx'
+import UpdatePrompt from './components/UpdatePrompt.jsx'
 import styles from './App.module.css'
 
 const TABS = [
@@ -24,6 +25,7 @@ export default function App() {
         {tab === 'log' && <LogScreen />}
       </main>
       <RestTimer rest={rest} onChange={setRest} />
+      <UpdatePrompt />
       <nav className={styles.nav} aria-label="Main">
         {TABS.map(t => (
           <button
