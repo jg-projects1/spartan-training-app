@@ -167,8 +167,6 @@ export default function WeekScreen({ onRest }) {
   const ticked = sessionNames.filter(n => log.some(e => e.id === `${clampedWeek}__${day}-${logTag}__${n}`)).length
   const allDone = sessionNames.length > 0 && ticked === sessionNames.length
   const stat = heroStat(currentSession, isRest ? 'rest' : DAYS[source].tag, runWeek)
-  const statLen = stat ? stat.value.length : 0
-  const statSize = statLen <= 2 ? 56 : 40
   const weekStart = new Date(PLAN_START.getFullYear(), PLAN_START.getMonth(), PLAN_START.getDate() + (clampedWeek - 1) * 7 + day)
   const dateTitle = weekStart.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })
 
@@ -235,30 +233,26 @@ export default function WeekScreen({ onRest }) {
       </p>
 
       <section className={styles.hero} aria-label="Session">
-        <div className={styles.heroRow}>
-          <h2 className={styles.heroTitle}>{sessionTitle}</h2>
-          {stat && (
-            <div className={styles.heroStat} aria-label={`${stat.value} ${stat.unit}`}>
-              <span className={styles.heroNum} style={{ fontSize: statSize }}>{stat.value}</span>
-              <span className={styles.heroUnit}>{stat.unit}</span>
-            </div>
-          )}
-        </div>
-        <div className={styles.perf} />
-        <div className={styles.heroActions}>
-          <button className={`${styles.doneBtn} ${allDone ? styles.doneBtnOn : ''}`} onClick={toggleAll} aria-pressed={allDone}>
-            {allDone ? <><Icon name="check" size={20} strokeWidth={3} /> Session done</> : 'Mark session done'}
-          </button>
+        <div className={styles.heroTop}>
+          <div className={styles.heroText}>
+            <h2 className={styles.heroTitle}>{sessionTitle}</h2>
+            <p className={styles.heroMeta}>
+              {stat ? `${stat.value} ${stat.unit} · ` : ''}{isRest ? 'Rest' : `${runWeek.p} phase`}
+            </p>
+          </div>
           <button
             className={styles.swapBtn}
             onClick={() => setPickerOpen(o => !o)}
             aria-expanded={pickerOpen}
             aria-controls="swap-picker"
+            aria-label={`Swap ${DAY_LABELS[day]}'s session`}
           >
-            <Icon name="arrows-exchange" size={16} />
-            Swap
+            <Icon name="arrows-exchange" size={22} />
           </button>
         </div>
+        <button className={`${styles.doneBtn} ${allDone ? styles.doneBtnOn : ''}`} onClick={toggleAll} aria-pressed={allDone}>
+          {allDone ? <><Icon name="check" size={20} strokeWidth={3} /> Session done</> : 'Mark session done'}
+        </button>
       </section>
 
       {isSwapped && (
