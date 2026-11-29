@@ -1,0 +1,87 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  overflow-y: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0));
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 16px 8px;
+}
+
+.title { font-size: 30px; font-weight: 800; line-height: 1.05; }
+.sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+.close {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.list { list-style: none; margin-top: 12px; }
+
+.item { display: flex; min-height: 84px; }
+
+.rail { position: relative; width: 54px; flex: none; }
+
+.line {
+  position: absolute;
+  left: 25px;
+  top: 30px;
+  bottom: -30px;
+  border-left: 3px dashed var(--future);
+}
+
+.lineSolid { border-left: 4px solid var(--amber); left: 24px; }
+
+.node, .nodeDone, .nodeNow, .nodeEnd {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.node { left: 16px; top: 18px; width: 22px; height: 22px; border: 2.5px solid var(--text2); }
+
+.nodeDone {
+  left: 14px; top: 16px; width: 26px; height: 26px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.nodeNow {
+  left: 11px; top: 14px; width: 32px; height: 32px;
+  background: var(--amber);
+  border: 4px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--amber);
+}
+
+.nodeEnd {
+  left: 12px; top: 16px; width: 28px; height: 28px;
+  border: 3px solid var(--text);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.nodeEnd span { width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
+
+.body { flex: 1; padding: 14px 16px 14px 4px; min-width: 0; }
+
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+
+.itemTitle { font-size: 18px; font-weight: 800; }
+.nowTitle { font-size: 18px; font-weight: 800; color: var(--accent-text); }
+.tag { font-size: 14px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+.itemSub { font-size: 13px; color: var(--text2); margin-top: 2px; line-height: 1.4; }

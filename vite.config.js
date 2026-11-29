@@ -26,8 +26,8 @@ export default defineConfig({
         name: 'Marathon to Ultra',
         short_name: 'Spartan',
         description: 'Marathon and Spartan Ultra training plan: strength, runs, flex day and log',
-        theme_color: '#993C1D',
-        background_color: '#ffffff',
+        theme_color: '#17212b',
+        background_color: '#17212b',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -38,7 +38,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
       }
     })
   ]

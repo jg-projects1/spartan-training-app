@@ -1,0 +1,44 @@
+.strip {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 0 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: var(--text);
+  min-height: 44px;
+}
+
+.svg { display: block; width: 100%; height: auto; }
+
+.track { stroke: var(--future); stroke-width: 4; stroke-linecap: round; }
+.done { stroke: var(--amber); stroke-width: 4; stroke-linecap: round; }
+.marker { fill: var(--bg); stroke: var(--text); stroke-width: 2.5; }
+.dot { fill: var(--text); }
+.pin { fill: var(--amber); stroke: var(--bg); stroke-width: 2; }
+
+.labels {
+  position: relative;
+  display: block;
+  height: 20px;
+  margin: 0 16px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-35%);
+  white-space: nowrap;
+}
+
+.labEnd {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  white-space: nowrap;
+}
+
+.labels b { color: var(--amber); font-weight: 700; }

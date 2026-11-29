@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { getLog, getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.js'
+import { getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.js'
 import Icon from './Icon.jsx'
 import { parseRest } from '../lib/rest.js'
 import styles from './SessionBlock.module.css'
 
-export default function SessionBlock({ block, defaultOpen = false, logKey, onLogChange, onRest }) {
+export default function SessionBlock({ block, defaultOpen = false, logKey, log = [], onLogChange, onRest }) {
   const [open, setOpen] = useState(defaultOpen)
-  const [log, setLog] = useState(getLog)
 
   // logKey identifies this exact session (week + day) so entries don't collide across different days/weeks
   const canLog = !!logKey
@@ -14,10 +13,10 @@ export default function SessionBlock({ block, defaultOpen = false, logKey, onLog
   function toggle(exerciseName, volume) {
     const existing = canLog ? getEntry(log, logKey.week, logKey.day, exerciseName) : null
     if (existing) {
-      setLog(removeEntry(logKey.week, logKey.day, exerciseName))
+      removeEntry(logKey.week, logKey.day, exerciseName)
       onLogChange && onLogChange()
     } else {
-      setLog(upsertEntry(logKey.week, logKey.day, exerciseName, '', ''))
+      upsertEntry(logKey.week, logKey.day, exerciseName, '', '')
       onLogChange && onLogChange()
       const secs = onRest ? parseRest(volume) : null
       if (secs) onRest(secs, exerciseName)
@@ -25,7 +24,8 @@ export default function SessionBlock({ block, defaultOpen = false, logKey, onLog
   }
 
   function updateWeight(exerciseName, weight) {
-    setLog(upsertEntry(logKey.week, logKey.day, exerciseName, weight, ''))
+    upsertEntry(logKey.week, logKey.day, exerciseName, weight, '')
+    onLogChange && onLogChange()
   }
 
   return (

@@ -157,3 +157,20 @@ export function dayProgress(log, week, day, tag, total) {
   const done = log.filter(e => e.id.startsWith(prefix)).length
   return { done, total }
 }
+
+// Tick or untick a whole session at once (the "Mark session done" button).
+export function setMany(week, day, names, on) {
+  let log = getLog()
+  const ids = new Set(names.map(n => entryId(week, day, n)))
+  log = log.filter(e => !ids.has(e.id))
+  if (on) {
+    const now = Date.now()
+    const date = new Date().toISOString().slice(0, 10)
+    const added = names.map((exercise, i) => ({
+      id: entryId(week, day, exercise), week, day, exercise, weight: '', reps: '', ts: now + i, date,
+    }))
+    log = [...added.reverse(), ...log]
+  }
+  saveLog(log)
+  return log
+}

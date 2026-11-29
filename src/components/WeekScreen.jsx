@@ -1,20 +1,12 @@
 import { useState } from 'react'
 import { DAYS, RUN_WEEKS, PLAN_START } from '../data.js'
-import { getSwaps, setSwap, getLog, dayProgress } from '../lib/trainingLog.js'
-import { nextEvent, daysUntil, countdownText } from '../lib/events.js'
+import { getSwaps, setSwap, getLog, dayProgress, setMany } from '../lib/trainingLog.js'
+import { heroStat, heroLine } from '../lib/hero.js'
+import RouteStrip from './RouteStrip.jsx'
+import RouteScreen from './RouteScreen.jsx'
 import SessionBlock from './SessionBlock.jsx'
 import Icon from './Icon.jsx'
 import styles from './WeekScreen.module.css'
-
-const DAY_COLORS = {
-  strength: { bg: 'var(--purple-bg)', text: 'var(--purple-text)' },
-  spartan: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
-  'run-easy': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
-  'run-quality': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
-  'run-b2b': { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
-  'run-long': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
-  mobility: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
-}
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -47,7 +39,7 @@ export default function WeekScreen({ onRest }) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [log, setLogState] = useState(getLog)
   const refreshLog = () => setLogState(getLog())
-  const upcoming = nextEvent()
+  const [routeOpen, setRouteOpen] = useState(false)
 
   const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
   const runWeek = RUN_WEEKS[clampedWeek - 1]
@@ -170,54 +162,67 @@ export default function WeekScreen({ onRest }) {
     setPickerOpen(false)
   }
 
+  // The big card: one number, one title, one button
+  const sessionNames = currentSession.blocks.flatMap(b => b.exercises.map(e => e[0]))
+  const ticked = sessionNames.filter(n => log.some(e => e.id === `${clampedWeek}__${day}-${logTag}__${n}`)).length
+  const allDone = sessionNames.length > 0 && ticked === sessionNames.length
+  const stat = heroStat(currentSession, isRest ? 'rest' : DAYS[source].tag, runWeek)
+  const statLen = stat ? stat.value.length : 0
+  const statSize = statLen <= 2 ? 128 : statLen <= 4 ? 96 : 68
+  const weekStart = new Date(PLAN_START.getFullYear(), PLAN_START.getMonth(), PLAN_START.getDate() + (clampedWeek - 1) * 7 + day)
+  const dateTitle = weekStart.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })
+
+  function toggleAll() {
+    setLogState(setMany(clampedWeek, `${day}-${logTag}`, sessionNames, !allDone))
+  }
+
+  const todayLine = `${DAYS[nowDay].title}, week ${nowWeek}`
+
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
-        <h1 className={styles.appName}>Marathon to Ultra</h1>
-        <div className={styles.progressRow}>
-          <div className={styles.progressTrack}>
-            <div
-              className={styles.progressFill}
-              style={{ width: `${(clampedWeek / RUN_WEEKS.length) * 100}%` }}
-            />
-          </div>
-          <span className={styles.progressLabel}>
-            Week {clampedWeek} of {RUN_WEEKS.length} · {RUN_WEEKS.length - clampedWeek} to go
-          </span>
+        <div className={styles.headText}>
+          <div className={styles.kicker}>Week {clampedWeek} · {runWeek.p}</div>
+          <h1 className={styles.dateTitle}>{dateTitle}</h1>
         </div>
-        {upcoming && (
-          <p className={styles.countdown}>
-            {upcoming.name} {countdownText(daysUntil(upcoming.date))}
-          </p>
-        )}
+        <div className={styles.weekNav}>
+          {!isToday && (
+            <button className={styles.todayBtn} onClick={() => { setWeek(nowWeek); setDay(nowDay) }}>Today</button>
+          )}
+          <button className={styles.navBtn} onClick={() => setWeek(w => Math.max(1, w - 1))} aria-label="Previous week" disabled={week <= 1}>
+            <Icon name="chevron-left" size={22} />
+          </button>
+          <button className={styles.navBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))} aria-label="Next week" disabled={week >= RUN_WEEKS.length}>
+            <Icon name="chevron-right" size={22} />
+          </button>
+        </div>
       </div>
+
+      <RouteStrip onOpen={() => setRouteOpen(true)} />
+      {routeOpen && <RouteScreen onClose={() => setRouteOpen(false)} todayLine={todayLine} />}
 
       <div className={styles.dayGrid}>
         {DAYS.map((d, i) => {
           const sw = swaps[`${clampedWeek}-${i}`]
-          const shownTag = sw === -1 ? 'run-b2b' : sw !== undefined ? DAYS[sw].tag : d.tag
-          const col = DAY_COLORS[shownTag]
           const st = dayStatus[i]
           const complete = !!st && st.done >= st.total
           const started = !!st && st.done > 0 && !complete
           const iconName = sw === -1 ? 'moon' : sw !== undefined ? DAYS[sw].icon : d.icon
+          const isNowDay = i === nowDay && week === nowWeek
           return (
             <button
               key={i}
               className={`${styles.dayCard} ${day === i ? styles.dayCardActive : ''}`}
               onClick={() => { setDay(i); setPickerOpen(false) }}
               aria-pressed={day === i}
-              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}${complete ? ', completed' : started ? ', started' : ''}`}
+              aria-label={`${DAY_LABELS[i]}${isNowDay ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}${complete ? ', completed' : started ? ', started' : ''}`}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
-              <Icon name={iconName} size={18} style={{ color: col.text }} />
+              <Icon name={iconName} size={18} />
               {complete ? (
-                <span className={styles.dayDone}><Icon name="check" size={10} /></span>
+                <span className={styles.dayDone}><Icon name="check" size={10} strokeWidth={3.5} /></span>
               ) : (
-                <span
-                  className={`${styles.dayDot} ${started ? styles.dayDotStarted : ''}`}
-                  style={{ '--dot': i === nowDay && week === nowWeek ? 'var(--accent)' : col.text }}
-                />
+                <span className={`${styles.dayDot} ${started ? styles.dayDotStarted : ''} ${isNowDay ? styles.dayDotNow : ''}`} />
               )}
             </button>
           )
@@ -229,34 +234,25 @@ export default function WeekScreen({ onRest }) {
         {swappedCount > 0 ? ` · ${swappedCount} swapped` : ''}
       </p>
 
-      <div className={styles.sessionPanel}>
-        <div className={styles.weekRow}>
-          <span className={styles.weekLabel}>Week</span>
-          <div className={styles.weekControls}>
-            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.max(1, w - 1))} aria-label="Previous week" disabled={week <= 1}>
-              <Icon name="chevron-left" size={18} />
-            </button>
-            <span className={styles.weekNum}>{week}</span>
-            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))} aria-label="Next week" disabled={week >= RUN_WEEKS.length}>
-              <Icon name="chevron-right" size={18} />
-            </button>
-          </div>
-          {!isToday ? (
-            <button className={styles.todayBtn} onClick={() => { setWeek(nowWeek); setDay(nowDay) }}>
-              Today
-            </button>
-          ) : null}
-          <span className={styles.sessionBadge}>
-            {runWeek?.date ? `w/c ${runWeek.date}` : ''}
-          </span>
+      <section className={styles.hero} aria-label="Session">
+        <div className={styles.heroMeta}>
+          <span>{DAY_LABELS[day]} · {isRest ? 'Rest' : runWeek.p + ' phase'}</span>
         </div>
-        <div className={styles.sessionHeader}>
-          <div>
-            <h2 className={styles.sessionTitle}>{sessionTitle}</h2>
-            <p className={styles.sessionMeta}>{sessionMeta}</p>
+        {stat && (
+          <div className={styles.heroStat}>
+            <span className={styles.heroNum} style={{ fontSize: statSize }}>{stat.value}</span>
+            <span className={styles.heroUnit}>{stat.unit}</span>
           </div>
+        )}
+        <h2 className={`${styles.heroTitle} ${stat ? '' : styles.heroTitleBig}`}>{sessionTitle}</h2>
+        <p className={styles.heroSub}>{heroLine(currentSession, isRest ? 'rest' : DAYS[source].tag)}</p>
+        <div className={styles.perf} />
+        <div className={styles.heroActions}>
+          <button className={`${styles.doneBtn} ${allDone ? styles.doneBtnOn : ''}`} onClick={toggleAll} aria-pressed={allDone}>
+            {allDone ? <><Icon name="check" size={20} strokeWidth={3} /> Session done</> : 'Mark session done'}
+          </button>
           <button
-            className={styles.genBtn}
+            className={styles.swapBtn}
             onClick={() => setPickerOpen(o => !o)}
             aria-expanded={pickerOpen}
             aria-controls="swap-picker"
@@ -265,47 +261,50 @@ export default function WeekScreen({ onRest }) {
             Swap
           </button>
         </div>
+      </section>
 
-        {isSwapped && (
-          <div className={styles.swapNote}>
-            <span>
-              {isRest ? 'Rest day' : `${DAY_LABELS[source]}'s session`} swapped in for {DAY_LABELS[day]}, this week only.
-            </span>
-            <button className={styles.swapUndo} onClick={() => choose(null)}>Back to plan</button>
-          </div>
-        )}
+      {isSwapped && (
+        <div className={styles.swapNote}>
+          <span>
+            {isRest ? 'Rest day' : `${DAY_LABELS[source]}'s session`} swapped in for {DAY_LABELS[day]}, this week only.
+          </span>
+          <button className={styles.swapUndo} onClick={() => choose(null)}>Back to plan</button>
+        </div>
+      )}
 
-        {pickerOpen && (
-          <div id="swap-picker" className={styles.picker} role="group" aria-label={`Swap ${DAY_LABELS[day]}'s session`}>
-            <p className={styles.pickerHelp}>
-              Missed a session or short on time? Pick what to do on {DAY_LABELS[day]} this week. Ticks are saved
-              against {DAY_LABELS[day]}, so nothing is double counted.
-            </p>
-            {options.map(o => (
-              <button key={o.i} className={styles.pickerOption} onClick={() => choose(o.i)}>
-                <span className={styles.pickerDay}>{DAY_LABELS[o.i]}</span>
-                <span className={styles.pickerText}>
-                  <span className={styles.pickerTitle}>{o.label}</span>
-                  <span className={styles.pickerSub}>{(o.session.blocks.find(bl => bl.badge !== 'Warm-up') || o.session.blocks[0]).name}</span>
-                </span>
-              </button>
-            ))}
-            <button className={styles.pickerOption} onClick={() => choose(-1)} disabled={isRest}>
-              <span className={styles.pickerDay}><Icon name="moon" size={16} /></span>
+      {pickerOpen && (
+        <div id="swap-picker" className={styles.picker} role="group" aria-label={`Swap ${DAY_LABELS[day]}'s session`}>
+          <p className={styles.pickerHelp}>
+            Missed a session or short on time? Pick what to do on {DAY_LABELS[day]} this week. Ticks are saved
+            against {DAY_LABELS[day]}, so nothing is double counted.
+          </p>
+          {options.map(o => (
+            <button key={o.i} className={styles.pickerOption} onClick={() => choose(o.i)}>
+              <span className={styles.pickerDay}>{DAY_LABELS[o.i]}</span>
               <span className={styles.pickerText}>
-                <span className={styles.pickerTitle}>Rest day</span>
-                <span className={styles.pickerSub}>Take it off, no guilt</span>
+                <span className={styles.pickerTitle}>{o.label}</span>
+                <span className={styles.pickerSub}>{(o.session.blocks.find(bl => bl.badge !== 'Warm-up') || o.session.blocks[0]).name}</span>
               </span>
             </button>
-          </div>
-        )}
+          ))}
+          <button className={styles.pickerOption} onClick={() => choose(-1)} disabled={isRest}>
+            <span className={styles.pickerDay}><Icon name="moon" size={16} /></span>
+            <span className={styles.pickerText}>
+              <span className={styles.pickerTitle}>Rest day</span>
+              <span className={styles.pickerSub}>Take it off, no guilt</span>
+            </span>
+          </button>
+        </div>
+      )}
 
+      <div className={styles.blocks}>
         {currentSession.blocks.map((block, bi) => (
           <SessionBlock
             key={`${clampedWeek}-${day}-${source}-${bi}`}
             block={block}
             defaultOpen={bi === 0}
             logKey={{ week: clampedWeek, day: `${day}-${logTag}` }}
+            log={log}
             onLogChange={refreshLog}
             onRest={(secs, label) => onRest && onRest({ endAt: Date.now() + secs * 1000, label, id: Date.now() })}
           />

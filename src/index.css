@@ -1,42 +1,55 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #ffffff;
-  --bg2: #f7f6f3;
-  --bg3: #f0efe9;
-  --text: #1a1a18;
-  --text2: #5c5c58;
-  --text3: #6b6a65;
-  --border: rgba(0,0,0,0.12);
-  --border2: rgba(0,0,0,0.2);
-  --radius: 10px;
-  --radius-lg: 14px;
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --accent: #993C1D;
-  --accent-bg: #FAECE7;
-  --accent-text: #993C1D;
-  --purple-bg: #EEEDFE;
-  --purple-text: #3C3489;
-  --teal-bg: #E1F5EE;
+  /* Ridgeline palette. Light is the default, dark follows the phone setting. */
+  --bg: #eaf0f2;
+  --bg2: #ffffff;
+  --bg3: #dde7eb;
+  --text: #14202a;
+  --text2: #4a6272;
+  --text3: #566d7c;
+  --border: rgba(20,32,42,0.14);
+  --border2: rgba(20,32,42,0.24);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --font: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* accent = positive action and done (moss); amber = where you are now, the pin */
+  --accent: #2e6b3c;
+  --on-accent: #ffffff;
+  --amber: #8f5000;
+  --on-amber: #ffffff;
+  --accent-bg: #fbebd0;
+  --accent-text: #8f5000;
+  --past: #3f6f84;
+  --future: #c4d5dc;
+  --purple-bg: #eeedfe;
+  --purple-text: #3c3489;
+  --teal-bg: #e1f5ee;
   --teal-text: #085041;
-  --blue-bg: #E6F1FB;
-  --blue-text: #0C447C;
-  --green-bg: #EAF3DE;
-  --green-text: #27500A;
+  --blue-bg: #e6f1fb;
+  --blue-text: #0c447c;
+  --green-bg: #eaf3de;
+  --green-text: #27500a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1c1c1a;
-    --bg2: #252522;
-    --bg3: #2e2e2b;
-    --text: #f0efe9;
-    --text2: #a8a79f;
-    --text3: #9a9992;
+    --bg: #17212b;
+    --bg2: #1f2d3a;
+    --bg3: #263645;
+    --text: #e4eef1;
+    --text2: #9fb3c0;
+    --text3: #8ba0ae;
     --border: rgba(255,255,255,0.1);
-    --border2: rgba(255,255,255,0.18);
-    --accent-bg: #3d1a0e;
-    --accent-text: #f0997b;
+    --border2: rgba(255,255,255,0.2);
+    --accent: #8db580;
+    --on-accent: #10200b;
+    --amber: #f2b14c;
+    --on-amber: #17212b;
+    --accent-bg: rgba(242,177,76,0.16);
+    --accent-text: #f2b14c;
+    --past: #4f7a8c;
+    --future: #2e4558;
     --purple-bg: #1e1a4a;
     --purple-text: #afa9ec;
     --teal-bg: #04231a;
@@ -46,6 +59,14 @@
     --green-bg: #0f2006;
     --green-text: #97c459;
   }
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk Variable';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2-variations');
 }
 
 html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); }
@@ -67,6 +88,6 @@ input { font-family: var(--font); }
 ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--amber);
   outline-offset: 2px;
 }

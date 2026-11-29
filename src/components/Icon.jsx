@@ -18,7 +18,7 @@ const PATHS = {
   'sparkles': ["M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6"],
 }
 
-export default function Icon({ name, size = 16, style, className }) {
+export default function Icon({ name, size = 16, style, className, strokeWidth = 2 }) {
   const key = name.replace(/^ti-/, '')
   const paths = PATHS[key] || []
   return (
@@ -28,7 +28,7 @@ export default function Icon({ name, size = 16, style, className }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

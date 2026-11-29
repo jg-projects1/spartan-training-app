@@ -107,7 +107,7 @@ button.item:active { background: var(--bg2); }
 
 .tabBtnActive {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .empty {
