@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DAYS, EQUIPMENT_CONTEXT, RUN_WEEKS } from '../data.js'
+import { DAYS, EQUIPMENT_CONTEXT, RUN_WEEKS, PLAN_START } from '../data.js'
 import SessionBlock from './SessionBlock.jsx'
 import styles from './WeekScreen.module.css'
 
@@ -8,25 +8,19 @@ const DAY_COLORS = {
   spartan: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
   'run-easy': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
   'run-quality': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
-  'run-easy2': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'run-b2b': { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
   'run-long': { bg: 'var(--green-bg)', text: 'var(--green-text)' },
   mobility: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
 }
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-// tags that are periodized by training phase rather than a week-by-week rotation
-const PHASE_BASED_TAGS = new Set(['strength', 'spartan', 'run-easy', 'run-quality', 'run-easy2'])
+// tags that are periodized by training phase rather than a week-by-week rotation.
+// Each week in RUN_WEEKS carries a `tier` (0 Base, 1 Build, 2 Marathon taper, 3 Recovery,
+// 4 Ultra build/peak, 5 Ultra taper) that picks which session set these days use.
+const PHASE_BASED_TAGS = new Set(['strength', 'spartan', 'run-easy', 'run-quality'])
 
-function phaseIndex(week) {
-  if (week <= 11) return 0   // Base:  weeks 1-11
-  if (week <= 25) return 1   // Build: weeks 12-25
-  return 2                   // Peak:  weeks 26-35
-}
-
-// Training plan starts Monday 24 Aug 2026 — used to auto-select the current week on load
-const PLAN_START = new Date(2026, 7, 24) // month is 0-indexed, so 7 = August
-
+// Plan start (Monday 30 Nov 2026) lives in data.js, used to auto-select the current week on load
 function currentWeekFromToday(totalWeeks) {
   const now = new Date()
   const diffDays = Math.floor((now - PLAN_START) / (1000 * 60 * 60 * 24))
@@ -43,33 +37,35 @@ export default function WeekScreen() {
   const currentDay = DAYS[day]
   const isRunTag = currentDay.tag.startsWith('run-')
   const isLongRun = currentDay.tag === 'run-long'
+  const isBackToBack = currentDay.tag === 'run-b2b'
   const isPhaseBased = PHASE_BASED_TAGS.has(currentDay.tag)
 
   const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
   const runWeek = RUN_WEEKS[clampedWeek - 1]
-  const pIdx = phaseIndex(clampedWeek)
+  const pIdx = runWeek.tier
 
-  const peakMobility = pIdx === 2  // Peak phase: extra emphasis on the areas that break down under high mileage
+  // Peak weeks: extra emphasis on the areas that break down under high mileage
+  const peakMobility = runWeek.p === 'Peak' || runWeek.p === 'Ultra Peak'
 
   const longRunSession = runWeek ? {
     blocks: [
       {
-        name: `${runWeek.t} — ${runWeek.km} km`,
+        name: runWeek.km > 0 ? `${runWeek.t} · ${runWeek.km} km` : runWeek.t,
         sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
         badge: runWeek.p,
         color: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
         exercises: [
-          ['Session', `${runWeek.km} km`, runWeek.d],
+          ['Session', runWeek.km > 0 ? `${runWeek.km} km` : 'Rest', runWeek.d],
         ],
       },
       {
         name: 'Post-run mobility',
-        sub: peakMobility ? '12 min — Peak phase, extra calf/IT band focus' : '10 min',
+        sub: peakMobility ? '12 min · Peak phase, extra calf/IT band focus' : '10 min',
         badge: 'Recovery',
         color: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
         exercises: peakMobility ? [
           ['90/90 hip stretch', '90s/side', 'Hip priority after the week\'s biggest session'],
-          ['Calf stretch against wall', '90s/side', 'High-mileage weeks load the Achilles most — don\'t skip this'],
+          ['Calf stretch against wall', '90s/side', 'High-mileage weeks load the Achilles most. Don\'t skip this'],
           ['IT band foam roll or side-lying stretch', '60s/side', 'Common breakdown point once weekly volume peaks'],
           ['Legs up the wall', '3 min', 'Passive drainage after the long run'],
         ] : [
@@ -81,9 +77,38 @@ export default function WeekScreen() {
     ],
   } : null
 
+  // Sunday: rest day, an easy back-to-back run (ultra build weeks), or marathon race day
+  const sundaySession = runWeek.sun > 0 ? {
+    blocks: [
+      {
+        name: runWeek.sT ? `${runWeek.sT} · ${runWeek.sun} km` : `Easy back-to-back run · ${runWeek.sun} km`,
+        sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
+        badge: runWeek.sT ? 'Race day' : 'Back-to-back',
+        color: { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
+        exercises: [
+          ['Session', `${runWeek.sun} km`, runWeek.sD || 'Easy and conversational on tired legs from Saturday. Walk the hills. This is time-on-feet practice, not a workout.'],
+        ],
+      },
+    ],
+  } : {
+    blocks: [
+      {
+        name: 'Rest day',
+        sub: `Week ${runWeek.w} of ${RUN_WEEKS.length} · ${runWeek.p} phase`,
+        badge: 'Rest',
+        color: { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
+        exercises: [
+          ['Full rest', 'All day', 'Sleep, eat well, enjoy the day. Adaptation happens while you rest.'],
+        ],
+      },
+    ],
+  }
+
   let currentSession
   if (isLongRun) {
     currentSession = longRunSession
+  } else if (isBackToBack) {
+    currentSession = sundaySession
   } else if (isPhaseBased) {
     currentSession = currentDay.sessions[pIdx]
   } else {
@@ -116,7 +141,7 @@ export default function WeekScreen() {
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
-        <h1 className={styles.appName}>Marathon Training</h1>
+        <h1 className={styles.appName}>Marathon to Ultra</h1>
         <div className={styles.progressRow}>
           <div className={styles.progressTrack}>
             <div
@@ -161,7 +186,11 @@ export default function WeekScreen() {
         </div>
         <div className={styles.sessionHeader}>
           <div>
-            <h2 className={styles.sessionTitle}>{currentDay.title}</h2>
+            <h2 className={styles.sessionTitle}>
+              {isBackToBack
+                ? (runWeek.sT ? 'Race day' : runWeek.sun > 0 ? 'Back-to-back run' : 'Rest day')
+                : currentDay.title}
+            </h2>
             <p className={styles.sessionMeta}>
               {isRunTag || isPhaseBased
                 ? `${runWeek.p} phase · Week ${clampedWeek} · w/c ${runWeek.date}`

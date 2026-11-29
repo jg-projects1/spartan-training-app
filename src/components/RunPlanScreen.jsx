@@ -5,27 +5,35 @@ const PHASE_COLORS = {
   Base: { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
   Build: { bg: 'var(--purple-bg)', text: 'var(--purple-text)' },
   Peak: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
+  Taper: { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
+  Recovery: { bg: 'var(--green-bg)', text: 'var(--green-text)' },
+  'Ultra Build': { bg: 'var(--purple-bg)', text: 'var(--purple-text)' },
+  'Ultra Peak': { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
+  'Ultra Taper': { bg: 'var(--blue-bg)', text: 'var(--blue-text)' },
+  Race: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
 }
 
 export default function RunPlanScreen() {
-  const totalKm = RUN_WEEKS.reduce((s, w) => s + w.km, 0)
-  const peakKm = Math.max(...RUN_WEEKS.map(w => w.km))
+  const totalKm = Math.round(RUN_WEEKS.reduce((s, w) => s + w.wk, 0))
+  const peakKm = Math.max(...RUN_WEEKS.map(w => w.wk))
+  const marathonWeek = RUN_WEEKS.find(w => w.sT)
   const raceWeek = RUN_WEEKS[RUN_WEEKS.length - 1]
 
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
-        <h1 className={styles.title}>{RUN_WEEKS.length}-week marathon plan</h1>
+        <h1 className={styles.title}>{RUN_WEEKS.length}-week marathon to ultra plan</h1>
         <p className={styles.note}>
-          Sunday is your long run, Thursday your quality/tempo session, Tuesday and Saturday easy runs.
-          Easy = fully conversational, zone 2. Tempo = comfortably hard. Goal pace = actual target race pace,
-          practiced inside longer runs from week 17 onward. Cutback roughly every 4th week.
-          Race day: Sunday {raceWeek.date}.
+          Saturday is your long run, Thursday your quality session, Tuesday an easy run. Friday is a flex day,
+          also your make-up slot if a session was missed. Sunday is rest, or an easy back-to-back run in the
+          ultra build weeks. Short on time? Keep Saturday and Thursday, and swap Tuesday for 30 min on the rower or bike.
+          Easy = fully conversational. Cutback roughly every 4th week.
+          London Marathon: Sunday 25 Apr (week {marathonWeek.w}). Spartan Ultra 50km: Saturday 25 Sep (week {raceWeek.w}).
         </p>
         <div className={styles.stats}>
           <div className={styles.stat}>
             <span className={styles.statVal}>{totalKm}</span>
-            <span className={styles.statLabel}>total km</span>
+            <span className={styles.statLabel}>training km</span>
           </div>
           <div className={styles.stat}>
             <span className={styles.statVal}>{RUN_WEEKS.length}</span>
@@ -52,10 +60,13 @@ export default function RunPlanScreen() {
                 </div>
                 <div className={styles.weekType}>{w.t}</div>
                 <div className={styles.weekDetail}>{w.d}</div>
+                <div className={styles.weekDetail}>
+                  {w.sun > 0 && !w.sT ? `Sun ${w.sun} km · ` : ''}Week total about {w.wk} km
+                </div>
               </div>
               <div className={styles.weekKm}>
                 <span className={styles.km}>{w.km}</span>
-                <span className={styles.kmLabel}>km</span>
+                <span className={styles.kmLabel}>km Sat</span>
               </div>
             </div>
           )
