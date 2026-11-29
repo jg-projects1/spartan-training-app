@@ -92,3 +92,68 @@ export function setSwap(week, day, source) {
   }
   return swaps
 }
+
+// ---- Backup and restore ----
+const BACKUP_KEY = 'mt_last_backup'
+
+export function lastBackup() {
+  try {
+    return localStorage.getItem(BACKUP_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function buildBackup() {
+  const payload = {
+    app: 'marathon-to-ultra',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    log: getLog(),
+    swaps: getSwaps(),
+  }
+  try {
+    localStorage.setItem(BACKUP_KEY, payload.exportedAt)
+  } catch {
+    // ignore
+  }
+  return JSON.stringify(payload, null, 2)
+}
+
+// Merge a backup into what is on this device. For the same tick, the newer one wins.
+export function restoreBackup(text) {
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'That file is not a valid backup.' }
+  }
+  if (!data || data.app !== 'marathon-to-ultra' || !Array.isArray(data.log)) {
+    return { ok: false, error: 'That file is not a Marathon to Ultra backup.' }
+  }
+  const byId = new Map(getLog().map(e => [e.id, e]))
+  let added = 0
+  for (const e of data.log) {
+    if (!e || typeof e.id !== 'string' || typeof e.week !== 'number') continue
+    const have = byId.get(e.id)
+    if (!have) added++
+    if (!have || (e.ts || 0) > (have.ts || 0)) byId.set(e.id, e)
+  }
+  const merged = [...byId.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0))
+  const swaps = { ...(data.swaps || {}), ...getSwaps() }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(merged))
+    localStorage.setItem(SWAP_KEY, JSON.stringify(swaps))
+  } catch {
+    return { ok: false, error: 'Could not save to this device.' }
+  }
+  return { ok: true, added, total: merged.length }
+}
+
+// ---- Day completion, derived from ticks ----
+// Returns { done, total } for one day in one week. `tag` is the session tag shown that day.
+export function dayProgress(log, week, day, tag, total) {
+  const prefix = `${week}__${day}-${tag}__`
+  const done = log.filter(e => e.id.startsWith(prefix)).length
+  return { done, total }
+}

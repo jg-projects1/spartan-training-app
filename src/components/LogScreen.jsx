@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { getLog } from '../lib/trainingLog.js'
+import { useState, useEffect, useRef } from 'react'
+import { getLog, buildBackup, restoreBackup, lastBackup } from '../lib/trainingLog.js'
 import Icon from './Icon.jsx'
 import styles from './LogScreen.module.css'
 
@@ -7,13 +7,16 @@ export default function LogScreen() {
   const [log, setLog] = useState([])
   const [view, setView] = useState('recent') // 'recent' | 'progression'
   const [selectedExercise, setSelectedExercise] = useState(null)
+  const [backupMsg, setBackupMsg] = useState('')
+  const [backedUp, setBackedUp] = useState(lastBackup)
+  const fileRef = useRef(null)
 
   // re-read from storage whenever this tab is opened, so it reflects ticks made on the Week tab
   useEffect(() => {
     setLog(getLog())
   }, [])
 
-  const logged = log.filter(e => e.weight !== '' || e.reps !== '' || true) // any ticked entry counts
+  const logged = log // every entry is a ticked exercise
   const totalLogged = logged.length
   const weeksTouched = new Set(logged.map(e => e.week)).size
 
@@ -28,6 +31,48 @@ export default function LogScreen() {
   const history = selectedExercise
     ? byExercise[selectedExercise].slice().sort((a, b) => a.week - b.week)
     : []
+
+  async function exportLog() {
+    const text = buildBackup()
+    const name = `marathon-to-ultra-backup-${new Date().toISOString().slice(0, 10)}.json`
+    const file = new File([text], name, { type: 'application/json' })
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Marathon to Ultra backup' })
+        setBackupMsg('Backup shared. Save it somewhere safe, like Files or Drive.')
+        setBackedUp(lastBackup())
+        return
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return
+    }
+    const url = URL.createObjectURL(file)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    setBackupMsg(`Downloaded ${name}.`)
+    setBackedUp(lastBackup())
+  }
+
+  async function importLog(e) {
+    const file = e.target.files && e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    const result = restoreBackup(await file.text())
+    if (result.ok) {
+      setLog(getLog())
+      setBackupMsg(`Restored. ${result.added} new ticks added, ${result.total} in total.`)
+    } else {
+      setBackupMsg(result.error)
+    }
+  }
+
+  const backupAge = backedUp ? Math.floor((Date.now() - new Date(backedUp).getTime()) / 86400000) : null
+  const needsBackup = totalLogged > 0 && (backupAge === null || backupAge >= 14)
 
   return (
     <div className={styles.screen}>
@@ -49,6 +94,26 @@ export default function LogScreen() {
         </div>
       </div>
 
+      <section className={styles.backup} aria-labelledby="backup-h">
+        <h2 id="backup-h" className={styles.backupTitle}>Backup</h2>
+        <p className={`${styles.backupText} ${needsBackup ? styles.backupWarn : ''}`}>
+          {backedUp
+            ? `Last backup ${backupAge === 0 ? 'today' : `${backupAge} day${backupAge === 1 ? '' : 's'} ago`}.`
+            : 'Your log lives only on this phone. Back it up so a cleared browser or new phone does not lose it.'}
+          {needsBackup && backedUp ? ' Time for a fresh one.' : ''}
+        </p>
+        <div className={styles.backupBtns}>
+          <button className={styles.backupBtn} onClick={exportLog}>
+            <Icon name="download" size={16} /> Back up
+          </button>
+          <button className={styles.backupBtn} onClick={() => fileRef.current && fileRef.current.click()}>
+            <Icon name="upload" size={16} /> Restore
+          </button>
+          <input ref={fileRef} type="file" accept="application/json,.json" onChange={importLog} hidden />
+        </div>
+        <p className={styles.backupStatus} role="status">{backupMsg}</p>
+      </section>
+
       <div className={styles.tabs}>
         <button
           className={`${styles.tabBtn} ${view === 'recent' ? styles.tabBtnActive : ''}`}
@@ -68,7 +133,7 @@ export default function LogScreen() {
         <div className={styles.list}>
           {logged.length === 0 && (
             <p className={styles.empty}>
-              Nothing logged yet — tick off exercises as you go on the Week tab, and they'll show up here.
+              Nothing logged yet. Tick off exercises as you go on the Week tab and they will show up here.
             </p>
           )}
           {logged
@@ -79,7 +144,7 @@ export default function LogScreen() {
                 <div className={styles.itemLeft}>
                   <span className={styles.itemName}>{e.exercise}</span>
                   <span className={styles.itemMeta}>
-                    Week {e.week}{e.weight ? ` · ${e.weight}` : ''}
+                    Week {e.week}{e.date ? ` · ${new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}{e.weight ? ` · ${e.weight}` : ''}
                   </span>
                 </div>
                 <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
@@ -125,13 +190,13 @@ export default function LogScreen() {
                 {history.map((e, i) => (
                   <div key={e.id} className={styles.historyRow}>
                     <span className={styles.historyWeek}>Week {e.week}</span>
-                    <span className={styles.historyWeight}>{e.weight || '— no weight logged'}</span>
+                    <span className={styles.historyWeight}>{e.weight || 'No weight logged'}</span>
                   </div>
                 ))}
               </div>
               {history.length >= 2 && (
                 <p className={styles.progressionNote}>
-                  Logged across {history.length} sessions from week {history[0].week} to week {history[history.length - 1].week} — use this to decide whether to add load, hold, or deload next time this comes up.
+                  Logged across {history.length} sessions from week {history[0].week} to week {history[history.length - 1].week}. Use this to decide whether to add load, hold, or deload next time this comes up.
                 </p>
               )}
             </div>

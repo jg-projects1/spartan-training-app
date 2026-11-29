@@ -89,9 +89,28 @@
 }
 
 .dayDot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background: var(--dot);
+  box-sizing: border-box;
+  margin: 4px 0;
+}
+
+.dayDotStarted {
+  background: transparent;
+  border: 1.5px solid var(--dot);
+}
+
+.dayDone {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .progressRow {
@@ -331,4 +350,17 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.countdown {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 8px;
+}
+
+.weekSummary {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 0 16px 10px;
+  margin: -4px 0 0;
 }

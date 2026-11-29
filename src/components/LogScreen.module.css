@@ -169,3 +169,54 @@ button.item:active { background: var(--bg2); }
   color: var(--text3);
   line-height: 1.5;
 }
+
+.backup {
+  margin: 12px 12px 4px;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border-radius: var(--radius-lg);
+}
+
+.backupTitle {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.backupText {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.4;
+}
+
+.backupWarn {
+  color: var(--accent-text);
+}
+
+.backupBtns {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.backupBtn {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.backupStatus {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: 8px;
+  min-height: 1em;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RUN_WEEKS, PLAN_START } from '../data.js'
+import { EVENTS, daysUntil, countdownText } from '../lib/events.js'
 import styles from './RunPlanScreen.module.css'
 
 const PHASE_COLORS = {
@@ -30,8 +31,6 @@ export default function RunPlanScreen() {
   }, [])
   const totalKm = Math.round(RUN_WEEKS.reduce((s, w) => s + w.wk, 0))
   const peakKm = Math.max(...RUN_WEEKS.map(w => w.wk))
-  const marathonWeek = RUN_WEEKS.find(w => w.sT)
-  const raceWeek = RUN_WEEKS[RUN_WEEKS.length - 1]
 
   return (
     <div className={styles.screen}>
@@ -42,8 +41,21 @@ export default function RunPlanScreen() {
           also your make-up slot if a session was missed. Sunday is rest, or an easy back-to-back run in the
           ultra build weeks. Short on time? Keep Saturday and Thursday, and swap Tuesday for 30 min on the rower or bike.
           Easy = fully conversational. Cutback roughly every 4th week.
-          London Marathon: Sunday 25 Apr (week {marathonWeek.w}). Spartan Ultra 50km: Saturday 25 Sep (week {raceWeek.w}).
         </p>
+        <ul className={styles.events}>
+          {EVENTS.map(e => {
+            const d = daysUntil(e.date)
+            return (
+              <li key={e.id}>
+                <span>{e.name}</span>
+                <span>
+                  {e.date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                  {d >= 0 ? ` · ${countdownText(d)}` : ' · done'}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
         <div className={styles.stats}>
           <div className={styles.stat}>
             <span className={styles.statVal}>{totalKm}</span>

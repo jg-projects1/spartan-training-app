@@ -3,7 +3,7 @@ import { getLog, getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.j
 import Icon from './Icon.jsx'
 import styles from './SessionBlock.module.css'
 
-export default function SessionBlock({ block, defaultOpen = false, logKey }) {
+export default function SessionBlock({ block, defaultOpen = false, logKey, onLogChange }) {
   const [open, setOpen] = useState(defaultOpen)
   const [log, setLog] = useState(getLog)
 
@@ -14,8 +14,10 @@ export default function SessionBlock({ block, defaultOpen = false, logKey }) {
     const existing = canLog ? getEntry(log, logKey.week, logKey.day, exerciseName) : null
     if (existing) {
       setLog(removeEntry(logKey.week, logKey.day, exerciseName))
+      onLogChange && onLogChange()
     } else {
       setLog(upsertEntry(logKey.week, logKey.day, exerciseName, '', ''))
+      onLogChange && onLogChange()
     }
   }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DAYS, RUN_WEEKS, PLAN_START } from '../data.js'
-import { getSwaps, setSwap } from '../lib/trainingLog.js'
+import { getSwaps, setSwap, getLog, dayProgress } from '../lib/trainingLog.js'
+import { nextEvent, daysUntil, countdownText } from '../lib/events.js'
 import SessionBlock from './SessionBlock.jsx'
 import Icon from './Icon.jsx'
 import styles from './WeekScreen.module.css'
@@ -44,6 +45,9 @@ export default function WeekScreen() {
   const isToday = week === nowWeek && day === nowDay
   const [swaps, setSwaps] = useState(getSwaps)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [log, setLogState] = useState(getLog)
+  const refreshLog = () => setLogState(getLog())
+  const upcoming = nextEvent()
 
   const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
   const runWeek = RUN_WEEKS[clampedWeek - 1]
@@ -147,6 +151,20 @@ export default function WeekScreen() {
     .filter(i => i !== source && !(i === 6 && runWeek.sun === 0))
     .map(i => ({ i, label: titleFor(i), session: planned(i) }))
 
+  // Completion per day, derived from ticks. Rest days have no status.
+  const dayStatus = DAYS.map((d, i) => {
+    const sw = swaps[`${clampedWeek}-${i}`]
+    const src = sw !== undefined ? sw : i
+    if (src === -1) return null
+    if (DAYS[src].tag === 'run-b2b' && runWeek.sun === 0) return null
+    const session = planned(src)
+    const total = session.blocks.reduce((n, b) => n + b.exercises.length, 0)
+    return dayProgress(log, clampedWeek, i, DAYS[src].tag, total)
+  })
+  const trainingDays = dayStatus.filter(Boolean)
+  const completedDays = trainingDays.filter(s => s.done >= s.total).length
+  const swappedCount = DAYS.filter((_, i) => swaps[`${clampedWeek}-${i}`] !== undefined).length
+
   function choose(src) {
     setSwaps(setSwap(clampedWeek, day, src))
     setPickerOpen(false)
@@ -167,6 +185,11 @@ export default function WeekScreen() {
             Week {clampedWeek} of {RUN_WEEKS.length} · {RUN_WEEKS.length - clampedWeek} to go
           </span>
         </div>
+        {upcoming && (
+          <p className={styles.countdown}>
+            {upcoming.name} {countdownText(daysUntil(upcoming.date))}
+          </p>
+        )}
       </div>
 
       <div className={styles.dayGrid}>
@@ -174,6 +197,9 @@ export default function WeekScreen() {
           const sw = swaps[`${clampedWeek}-${i}`]
           const shownTag = sw === -1 ? 'run-b2b' : sw !== undefined ? DAYS[sw].tag : d.tag
           const col = DAY_COLORS[shownTag]
+          const st = dayStatus[i]
+          const complete = !!st && st.done >= st.total
+          const started = !!st && st.done > 0 && !complete
           const iconName = sw === -1 ? 'moon' : sw !== undefined ? DAYS[sw].icon : d.icon
           return (
             <button
@@ -181,15 +207,27 @@ export default function WeekScreen() {
               className={`${styles.dayCard} ${day === i ? styles.dayCardActive : ''}`}
               onClick={() => { setDay(i); setPickerOpen(false) }}
               aria-pressed={day === i}
-              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}`}
+              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}${complete ? ', completed' : started ? ', started' : ''}`}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
               <Icon name={iconName} size={18} style={{ color: col.text }} />
-              <span className={styles.dayDot} style={{ background: i === nowDay && week === nowWeek ? 'var(--accent)' : col.text }} />
+              {complete ? (
+                <span className={styles.dayDone}><Icon name="check" size={10} /></span>
+              ) : (
+                <span
+                  className={`${styles.dayDot} ${started ? styles.dayDotStarted : ''}`}
+                  style={{ '--dot': i === nowDay && week === nowWeek ? 'var(--accent)' : col.text }}
+                />
+              )}
             </button>
           )
         })}
       </div>
+
+      <p className={styles.weekSummary} aria-live="polite">
+        {completedDays} of {trainingDays.length} sessions done this week
+        {swappedCount > 0 ? ` · ${swappedCount} swapped` : ''}
+      </p>
 
       <div className={styles.sessionPanel}>
         <div className={styles.weekRow}>
@@ -268,6 +306,7 @@ export default function WeekScreen() {
             block={block}
             defaultOpen={bi === 0}
             logKey={{ week: clampedWeek, day: `${day}-${logTag}` }}
+            onLogChange={refreshLog}
           />
         ))}
       </div>
