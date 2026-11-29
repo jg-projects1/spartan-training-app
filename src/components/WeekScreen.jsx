@@ -37,7 +37,7 @@ function todayIndex() {
   return (new Date().getDay() + 6) % 7
 }
 
-export default function WeekScreen() {
+export default function WeekScreen({ onRest }) {
   const [day, setDay] = useState(todayIndex)
   const [week, setWeek] = useState(() => currentWeekFromToday(RUN_WEEKS.length))
   const nowWeek = currentWeekFromToday(RUN_WEEKS.length)
@@ -307,6 +307,7 @@ export default function WeekScreen() {
             defaultOpen={bi === 0}
             logKey={{ week: clampedWeek, day: `${day}-${logTag}` }}
             onLogChange={refreshLog}
+            onRest={(secs, label) => onRest && onRest({ endAt: Date.now() + secs * 1000, label, id: Date.now() })}
           />
         ))}
       </div>

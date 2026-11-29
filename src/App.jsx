@@ -3,6 +3,7 @@ import WeekScreen from './components/WeekScreen.jsx'
 import RunPlanScreen from './components/RunPlanScreen.jsx'
 import LogScreen from './components/LogScreen.jsx'
 import Icon from './components/Icon.jsx'
+import RestTimer from './components/RestTimer.jsx'
 import styles from './App.module.css'
 
 const TABS = [
@@ -13,14 +14,16 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState('week')
+  const [rest, setRest] = useState(null)
 
   return (
     <div className={styles.app}>
       <main className={styles.content} tabIndex={0}>
-        {tab === 'week' && <WeekScreen />}
+        {tab === 'week' && <WeekScreen onRest={setRest} />}
         {tab === 'run' && <RunPlanScreen />}
         {tab === 'log' && <LogScreen />}
       </main>
+      <RestTimer rest={rest} onChange={setRest} />
       <nav className={styles.nav} aria-label="Main">
         {TABS.map(t => (
           <button

@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { getLog, getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.js'
 import Icon from './Icon.jsx'
+import { parseRest } from '../lib/rest.js'
 import styles from './SessionBlock.module.css'
 
-export default function SessionBlock({ block, defaultOpen = false, logKey, onLogChange }) {
+export default function SessionBlock({ block, defaultOpen = false, logKey, onLogChange, onRest }) {
   const [open, setOpen] = useState(defaultOpen)
   const [log, setLog] = useState(getLog)
 
   // logKey identifies this exact session (week + day) so entries don't collide across different days/weeks
   const canLog = !!logKey
 
-  function toggle(exerciseName) {
+  function toggle(exerciseName, volume) {
     const existing = canLog ? getEntry(log, logKey.week, logKey.day, exerciseName) : null
     if (existing) {
       setLog(removeEntry(logKey.week, logKey.day, exerciseName))
@@ -18,6 +19,8 @@ export default function SessionBlock({ block, defaultOpen = false, logKey, onLog
     } else {
       setLog(upsertEntry(logKey.week, logKey.day, exerciseName, '', ''))
       onLogChange && onLogChange()
+      const secs = onRest ? parseRest(volume) : null
+      if (secs) onRest(secs, exerciseName)
     }
   }
 
@@ -53,7 +56,7 @@ export default function SessionBlock({ block, defaultOpen = false, logKey, onLog
               <div key={i} className={`${styles.exRow} ${done ? styles.exRowDone : ''}`}>
                 <button
                   className={styles.checkbox}
-                  onClick={() => canLog && toggle(name)}
+                  onClick={() => canLog && toggle(name, ex[1])}
                   aria-label={done ? 'Mark not done' : 'Mark done'}
                   disabled={!canLog}
                 >

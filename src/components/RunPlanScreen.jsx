@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { RUN_WEEKS, PLAN_START } from '../data.js'
+import VolumeChart from './VolumeChart.jsx'
 import { EVENTS, daysUntil, countdownText } from '../lib/events.js'
 import styles from './RunPlanScreen.module.css'
 
@@ -56,6 +57,7 @@ export default function RunPlanScreen() {
             )
           })}
         </ul>
+        <VolumeChart nowWeek={nowWeek} />
         <div className={styles.stats}>
           <div className={styles.stat}>
             <span className={styles.statVal}>{totalKm}</span>
