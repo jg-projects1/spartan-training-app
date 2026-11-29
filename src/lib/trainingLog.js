@@ -67,3 +67,28 @@ export function exerciseHistory(log, exercise) {
     .filter(e => e.exercise === exercise)
     .sort((a, b) => a.week - b.week)
 }
+
+// Session swaps: "this week, on this day, do that day's session instead".
+// Stored as { "<week>-<dayIndex>": <sourceDayIndex, or -1 for a rest day> }.
+const SWAP_KEY = 'mt_session_swaps_v1'
+
+export function getSwaps() {
+  try {
+    const raw = localStorage.getItem(SWAP_KEY)
+    return raw ? JSON.parse(raw) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function setSwap(week, day, source) {
+  const swaps = getSwaps()
+  if (source === null || source === day) delete swaps[`${week}-${day}`]
+  else swaps[`${week}-${day}`] = source
+  try {
+    localStorage.setItem(SWAP_KEY, JSON.stringify(swaps))
+  } catch {
+    // storage unavailable: the swap just won't persist
+  }
+  return swaps
+}

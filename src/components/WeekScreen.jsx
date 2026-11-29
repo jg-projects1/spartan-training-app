@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { DAYS, EQUIPMENT_CONTEXT, RUN_WEEKS, PLAN_START } from '../data.js'
+import { DAYS, RUN_WEEKS, PLAN_START } from '../data.js'
+import { getSwaps, setSwap } from '../lib/trainingLog.js'
 import SessionBlock from './SessionBlock.jsx'
 import Icon from './Icon.jsx'
 import styles from './WeekScreen.module.css'
@@ -41,14 +42,8 @@ export default function WeekScreen() {
   const nowWeek = currentWeekFromToday(RUN_WEEKS.length)
   const nowDay = todayIndex()
   const isToday = week === nowWeek && day === nowDay
-  const [aiResult, setAiResult] = useState({})
-  const [loading, setLoading] = useState(false)
-
-  const currentDay = DAYS[day]
-  const isRunTag = currentDay.tag.startsWith('run-')
-  const isLongRun = currentDay.tag === 'run-long'
-  const isBackToBack = currentDay.tag === 'run-b2b'
-  const isPhaseBased = PHASE_BASED_TAGS.has(currentDay.tag)
+  const [swaps, setSwaps] = useState(getSwaps)
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   const clampedWeek = Math.min(Math.max(week, 1), RUN_WEEKS.length)
   const runWeek = RUN_WEEKS[clampedWeek - 1]
@@ -114,38 +109,47 @@ export default function WeekScreen() {
     ],
   }
 
-  let currentSession
-  if (isLongRun) {
-    currentSession = longRunSession
-  } else if (isBackToBack) {
-    currentSession = sundaySession
-  } else if (isPhaseBased) {
-    currentSession = currentDay.sessions[pIdx]
-  } else {
+  // What a given day shows this week, before any swap
+  function planned(i) {
+    const d = DAYS[i]
+    if (d.tag === 'run-long') return longRunSession
+    if (d.tag === 'run-b2b') return sundaySession
+    if (PHASE_BASED_TAGS.has(d.tag)) return d.sessions[pIdx]
     // mobility is the only remaining day type that still rotates by week
-    currentSession = currentDay.sessions[(week - 1) % 8]
+    return d.sessions[(clampedWeek - 1) % 8]
   }
 
-  async function generateSession() {
-    setLoading(true)
-    setAiResult(prev => ({ ...prev, [day]: null }))
-    try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 1000,
-          messages: [{ role: 'user', content: currentDay.prompt(EQUIPMENT_CONTEXT) }],
-        }),
-      })
-      const data = await res.json()
-      const text = data.content?.map(c => c.text || '').join('') || 'Could not generate session. Please try again.'
-      setAiResult(prev => ({ ...prev, [day]: text }))
-    } catch {
-      setAiResult(prev => ({ ...prev, [day]: 'Error connecting to AI. Please check your connection.' }))
-    }
-    setLoading(false)
+  function titleFor(i) {
+    const d = DAYS[i]
+    if (d.tag !== 'run-b2b') return d.title
+    return runWeek.sT ? 'Race day' : runWeek.sun > 0 ? 'Back-to-back run' : 'Rest day'
+  }
+
+  function metaFor(i) {
+    const d = DAYS[i]
+    return d.tag.startsWith('run-') || PHASE_BASED_TAGS.has(d.tag)
+      ? `${runWeek.p} phase · Week ${clampedWeek} · w/c ${runWeek.date}`
+      : d.meta
+  }
+
+  // A swap says "on this day, this week, do source's session". -1 means a rest day.
+  const swapKey = `${clampedWeek}-${day}`
+  const source = swaps[swapKey] !== undefined ? swaps[swapKey] : day
+  const isSwapped = source !== day
+  const isRest = source === -1
+  const currentSession = isRest ? REST_SESSION(runWeek) : planned(source)
+  const sessionTitle = isRest ? 'Rest day' : titleFor(source)
+  const sessionMeta = isRest ? `Week ${clampedWeek} · w/c ${runWeek.date}` : metaFor(source)
+  const logTag = isRest ? 'rest' : DAYS[source].tag
+
+  // Options in the picker: every other day's session this week, plus a rest day
+  const options = DAYS.map((d, i) => i)
+    .filter(i => i !== source && !(i === 6 && runWeek.sun === 0))
+    .map(i => ({ i, label: titleFor(i), session: planned(i) }))
+
+  function choose(src) {
+    setSwaps(setSwap(clampedWeek, day, src))
+    setPickerOpen(false)
   }
 
   return (
@@ -167,17 +171,20 @@ export default function WeekScreen() {
 
       <div className={styles.dayGrid}>
         {DAYS.map((d, i) => {
-          const col = DAY_COLORS[d.tag]
+          const sw = swaps[`${clampedWeek}-${i}`]
+          const shownTag = sw === -1 ? 'run-b2b' : sw !== undefined ? DAYS[sw].tag : d.tag
+          const col = DAY_COLORS[shownTag]
+          const iconName = sw === -1 ? 'moon' : sw !== undefined ? DAYS[sw].icon : d.icon
           return (
             <button
               key={i}
               className={`${styles.dayCard} ${day === i ? styles.dayCardActive : ''}`}
-              onClick={() => setDay(i)}
+              onClick={() => { setDay(i); setPickerOpen(false) }}
               aria-pressed={day === i}
-              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${d.title}`}
+              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}`}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
-              <Icon name={d.icon} size={18} style={{ color: col.text }} />
+              <Icon name={iconName} size={18} style={{ color: col.text }} />
               <span className={styles.dayDot} style={{ background: i === nowDay && week === nowWeek ? 'var(--accent)' : col.text }} />
             </button>
           )
@@ -207,59 +214,79 @@ export default function WeekScreen() {
         </div>
         <div className={styles.sessionHeader}>
           <div>
-            <h2 className={styles.sessionTitle}>
-              {isBackToBack
-                ? (runWeek.sT ? 'Race day' : runWeek.sun > 0 ? 'Back-to-back run' : 'Rest day')
-                : currentDay.title}
-            </h2>
-            <p className={styles.sessionMeta}>
-              {isRunTag || isPhaseBased
-                ? `${runWeek.p} phase · Week ${clampedWeek} · w/c ${runWeek.date}`
-                : currentDay.meta}
-            </p>
+            <h2 className={styles.sessionTitle}>{sessionTitle}</h2>
+            <p className={styles.sessionMeta}>{sessionMeta}</p>
           </div>
-          {!isRunTag && (
-            <button
-              className={styles.genBtn}
-              onClick={generateSession}
-              disabled={loading}
-            >
-              <Icon name="sparkles" size={14} />
-              {loading ? 'Generating…' : aiResult[day] ? 'Regenerate' : 'AI session'}
-            </button>
-          )}
+          <button
+            className={styles.genBtn}
+            onClick={() => setPickerOpen(o => !o)}
+            aria-expanded={pickerOpen}
+            aria-controls="swap-picker"
+          >
+            <Icon name="arrows-exchange" size={16} />
+            Swap
+          </button>
         </div>
 
-        {loading && (
-          <div className={styles.loadingBox}>
-            <div className={styles.dots}>
-              <span /><span /><span />
-            </div>
-            Claude is writing your session…
+        {isSwapped && (
+          <div className={styles.swapNote}>
+            <span>
+              {isRest ? 'Rest day' : `${DAY_LABELS[source]}'s session`} swapped in for {DAY_LABELS[day]}, this week only.
+            </span>
+            <button className={styles.swapUndo} onClick={() => choose(null)}>Back to plan</button>
           </div>
         )}
 
-        {!loading && !isRunTag && aiResult[day] && (
-          <div className={styles.aiBox}>
-            <div className={styles.aiBadge}>
-              <Icon name="sparkles" size={14} /> AI-generated session
-            </div>
-            <pre className={styles.aiText}>{aiResult[day]}</pre>
-            <button className={styles.clearBtn} onClick={() => setAiResult(prev => ({ ...prev, [day]: null }))}>
-              Show default session
+        {pickerOpen && (
+          <div id="swap-picker" className={styles.picker} role="group" aria-label={`Swap ${DAY_LABELS[day]}'s session`}>
+            <p className={styles.pickerHelp}>
+              Missed a session or short on time? Pick what to do on {DAY_LABELS[day]} this week. Ticks are saved
+              against {DAY_LABELS[day]}, so nothing is double counted.
+            </p>
+            {options.map(o => (
+              <button key={o.i} className={styles.pickerOption} onClick={() => choose(o.i)}>
+                <span className={styles.pickerDay}>{DAY_LABELS[o.i]}</span>
+                <span className={styles.pickerText}>
+                  <span className={styles.pickerTitle}>{o.label}</span>
+                  <span className={styles.pickerSub}>{(o.session.blocks.find(bl => bl.badge !== 'Warm-up') || o.session.blocks[0]).name}</span>
+                </span>
+              </button>
+            ))}
+            <button className={styles.pickerOption} onClick={() => choose(-1)} disabled={isRest}>
+              <span className={styles.pickerDay}><Icon name="moon" size={16} /></span>
+              <span className={styles.pickerText}>
+                <span className={styles.pickerTitle}>Rest day</span>
+                <span className={styles.pickerSub}>Take it off, no guilt</span>
+              </span>
             </button>
           </div>
         )}
 
-        {!loading && (isRunTag || !aiResult[day]) && currentSession.blocks.map((block, bi) => (
+        {currentSession.blocks.map((block, bi) => (
           <SessionBlock
-            key={bi}
+            key={`${clampedWeek}-${day}-${source}-${bi}`}
             block={block}
             defaultOpen={bi === 0}
-            logKey={{ week: clampedWeek, day: `${day}-${currentDay.tag}` }}
+            logKey={{ week: clampedWeek, day: `${day}-${logTag}` }}
           />
         ))}
       </div>
     </div>
   )
+}
+
+function REST_SESSION(runWeek) {
+  return {
+    blocks: [
+      {
+        name: 'Rest day',
+        sub: `Week ${runWeek.w} · ${runWeek.p} phase`,
+        badge: 'Rest',
+        color: { bg: 'var(--teal-bg)', text: 'var(--teal-text)' },
+        exercises: [
+          ['Full rest', 'All day', 'Sleep, eat well, enjoy the day. Adaptation happens while you rest.'],
+        ],
+      },
+    ],
+  }
 }
