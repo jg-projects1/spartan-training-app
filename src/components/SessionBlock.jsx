@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getLog, getEntry, upsertEntry, removeEntry } from '../lib/trainingLog.js'
+import Icon from './Icon.jsx'
 import styles from './SessionBlock.module.css'
 
 export default function SessionBlock({ block, defaultOpen = false, logKey }) {
@@ -36,11 +37,7 @@ export default function SessionBlock({ block, defaultOpen = false, logKey }) {
           >
             {block.badge}
           </span>
-          <i
-            className={`ti ${open ? 'ti-chevron-up' : 'ti-chevron-down'}`}
-            style={{ fontSize: 16, color: 'var(--text3)', marginLeft: 6 }}
-            aria-hidden="true"
-          />
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} style={{ color: 'var(--text3)', marginLeft: 6 }} />
         </div>
       </button>
 
@@ -58,7 +55,7 @@ export default function SessionBlock({ block, defaultOpen = false, logKey }) {
                   aria-label={done ? 'Mark not done' : 'Mark done'}
                   disabled={!canLog}
                 >
-                  {done && <i className="ti ti-check" style={{ fontSize: 13 }} aria-hidden="true" />}
+                  {done && <Icon name="check" size={14} style={{ position: 'relative', zIndex: 1 }} />}
                 </button>
                 <div className={styles.exInfo}>
                   <div className={styles.exTop}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DAYS, EQUIPMENT_CONTEXT, RUN_WEEKS, PLAN_START } from '../data.js'
 import SessionBlock from './SessionBlock.jsx'
+import Icon from './Icon.jsx'
 import styles from './WeekScreen.module.css'
 
 const DAY_COLORS = {
@@ -28,9 +29,18 @@ function currentWeekFromToday(totalWeeks) {
   return Math.min(Math.max(week, 1), totalWeeks)
 }
 
+// Monday = 0 ... Sunday = 6. Before the plan starts we open on Monday of week 1.
+function todayIndex() {
+  if (new Date() < PLAN_START) return 0
+  return (new Date().getDay() + 6) % 7
+}
+
 export default function WeekScreen() {
-  const [day, setDay] = useState(0)
+  const [day, setDay] = useState(todayIndex)
   const [week, setWeek] = useState(() => currentWeekFromToday(RUN_WEEKS.length))
+  const nowWeek = currentWeekFromToday(RUN_WEEKS.length)
+  const nowDay = todayIndex()
+  const isToday = week === nowWeek && day === nowDay
   const [aiResult, setAiResult] = useState({})
   const [loading, setLoading] = useState(false)
 
@@ -163,10 +173,12 @@ export default function WeekScreen() {
               key={i}
               className={`${styles.dayCard} ${day === i ? styles.dayCardActive : ''}`}
               onClick={() => setDay(i)}
+              aria-pressed={day === i}
+              aria-label={`${DAY_LABELS[i]}${i === nowDay && week === nowWeek ? ' (today)' : ''}: ${d.title}`}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
-              <i className={`ti ${d.icon}`} style={{ fontSize: 16, color: col.text }} aria-hidden="true" />
-              <span className={styles.dayDot} style={{ background: col.text }} />
+              <Icon name={d.icon} size={18} style={{ color: col.text }} />
+              <span className={styles.dayDot} style={{ background: i === nowDay && week === nowWeek ? 'var(--accent)' : col.text }} />
             </button>
           )
         })}
@@ -176,10 +188,19 @@ export default function WeekScreen() {
         <div className={styles.weekRow}>
           <span className={styles.weekLabel}>Week</span>
           <div className={styles.weekControls}>
-            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.max(1, w - 1))}>‹</button>
+            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.max(1, w - 1))} aria-label="Previous week" disabled={week <= 1}>
+              <Icon name="chevron-left" size={18} />
+            </button>
             <span className={styles.weekNum}>{week}</span>
-            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))}>›</button>
+            <button className={styles.weekBtn} onClick={() => setWeek(w => Math.min(RUN_WEEKS.length, w + 1))} aria-label="Next week" disabled={week >= RUN_WEEKS.length}>
+              <Icon name="chevron-right" size={18} />
+            </button>
           </div>
+          {!isToday ? (
+            <button className={styles.todayBtn} onClick={() => { setWeek(nowWeek); setDay(nowDay) }}>
+              Today
+            </button>
+          ) : null}
           <span className={styles.sessionBadge}>
             {runWeek?.date ? `w/c ${runWeek.date}` : ''}
           </span>
@@ -203,7 +224,7 @@ export default function WeekScreen() {
               onClick={generateSession}
               disabled={loading}
             >
-              <i className="ti ti-sparkles" aria-hidden="true" />
+              <Icon name="sparkles" size={14} />
               {loading ? 'Generating…' : aiResult[day] ? 'Regenerate' : 'AI session'}
             </button>
           )}
@@ -221,7 +242,7 @@ export default function WeekScreen() {
         {!loading && !isRunTag && aiResult[day] && (
           <div className={styles.aiBox}>
             <div className={styles.aiBadge}>
-              <i className="ti ti-sparkles" aria-hidden="true" /> AI-generated session
+              <Icon name="sparkles" size={14} /> AI-generated session
             </div>
             <pre className={styles.aiText}>{aiResult[day]}</pre>
             <button className={styles.clearBtn} onClick={() => setAiResult(prev => ({ ...prev, [day]: null }))}>

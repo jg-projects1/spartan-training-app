@@ -67,25 +67,32 @@
   padding: 8px 0;
 }
 
-.exRowDone {
-  opacity: 0.7;
-}
 
 .checkbox {
+  position: relative;
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1.5px solid var(--border2);
-  background: var(--bg);
+  width: 44px;
+  height: 44px;
+  margin: -11px -11px -11px -11px;
+  border: none;
+  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  margin-top: 2px;
 }
 
-.exRowDone .checkbox {
+.checkbox::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--text3);
+  background: var(--bg);
+}
+
+.exRowDone .checkbox::before {
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -112,8 +119,7 @@
 }
 
 .exRowDone .exName {
-  text-decoration: line-through;
-  text-decoration-color: var(--text3);
+  color: var(--text2);
 }
 
 .exVol {

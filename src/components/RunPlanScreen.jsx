@@ -1,4 +1,5 @@
-import { RUN_WEEKS } from '../data.js'
+import { useEffect, useRef } from 'react'
+import { RUN_WEEKS, PLAN_START } from '../data.js'
 import styles from './RunPlanScreen.module.css'
 
 const PHASE_COLORS = {
@@ -13,7 +14,20 @@ const PHASE_COLORS = {
   Race: { bg: 'var(--accent-bg)', text: 'var(--accent-text)' },
 }
 
+// The plan week we are in right now, or 0 if the plan has not started or has finished
+function activeWeek() {
+  const days = Math.floor((new Date() - PLAN_START) / 86400000)
+  if (days < 0) return 0
+  const w = Math.floor(days / 7) + 1
+  return w <= RUN_WEEKS.length ? w : 0
+}
+
 export default function RunPlanScreen() {
+  const nowWeek = activeWeek()
+  const nowRef = useRef(null)
+  useEffect(() => {
+    if (nowRef.current) nowRef.current.scrollIntoView({ block: 'center' })
+  }, [])
   const totalKm = Math.round(RUN_WEEKS.reduce((s, w) => s + w.wk, 0))
   const peakKm = Math.max(...RUN_WEEKS.map(w => w.wk))
   const marathonWeek = RUN_WEEKS.find(w => w.sT)
@@ -50,10 +64,15 @@ export default function RunPlanScreen() {
         {RUN_WEEKS.map(w => {
           const col = PHASE_COLORS[w.p]
           return (
-            <div key={w.w} className={styles.week}>
+            <div
+              key={w.w}
+              ref={w.w === nowWeek ? nowRef : null}
+              className={`${styles.week} ${w.w === nowWeek ? styles.weekNow : ''}`}
+              aria-current={w.w === nowWeek ? 'date' : undefined}
+            >
               <div className={styles.weekLeft}>
                 <div className={styles.weekMeta}>
-                  <span className={styles.weekNum}>Week {w.w} · w/c {w.date}</span>
+                  <span className={styles.weekNum}>Week {w.w} · w/c {w.date}{w.w === nowWeek ? ' · This week' : ''}</span>
                   <span className={styles.phaseBadge} style={{ background: col.bg, color: col.text }}>
                     {w.p}
                   </span>

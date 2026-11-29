@@ -2,6 +2,7 @@ import { useState } from 'react'
 import WeekScreen from './components/WeekScreen.jsx'
 import RunPlanScreen from './components/RunPlanScreen.jsx'
 import LogScreen from './components/LogScreen.jsx'
+import Icon from './components/Icon.jsx'
 import styles from './App.module.css'
 
 const TABS = [
@@ -15,19 +16,20 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <div className={styles.content}>
+      <main className={styles.content} tabIndex={0}>
         {tab === 'week' && <WeekScreen />}
         {tab === 'run' && <RunPlanScreen />}
         {tab === 'log' && <LogScreen />}
-      </div>
-      <nav className={styles.nav}>
+      </main>
+      <nav className={styles.nav} aria-label="Main">
         {TABS.map(t => (
           <button
             key={t.id}
             className={`${styles.navBtn} ${tab === t.id ? styles.navBtnActive : ''}`}
             onClick={() => setTab(t.id)}
+            aria-current={tab === t.id ? 'page' : undefined}
           >
-            <i className={`ti ${t.icon}`} aria-hidden="true" />
+            <Icon name={t.icon} size={22} />
             <span>{t.label}</span>
           </button>
         ))}

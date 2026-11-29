@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getLog } from '../lib/trainingLog.js'
+import Icon from './Icon.jsx'
 import styles from './LogScreen.module.css'
 
 export default function LogScreen() {
@@ -81,7 +82,7 @@ export default function LogScreen() {
                     Week {e.week}{e.weight ? ` · ${e.weight}` : ''}
                   </span>
                 </div>
-                <i className="ti ti-check" style={{ color: 'var(--accent)', fontSize: 16 }} aria-hidden="true" />
+                <Icon name="check" size={16} style={{ color: 'var(--accent)' }} />
               </div>
             ))}
         </div>
@@ -108,7 +109,7 @@ export default function LogScreen() {
                         {latest.weight ? ` · last: ${latest.weight}` : ''}
                       </span>
                     </div>
-                    <i className="ti ti-chevron-right" style={{ color: 'var(--text3)', fontSize: 16 }} aria-hidden="true" />
+                    <Icon name="chevron-right" size={16} style={{ color: 'var(--text3)' }} />
                   </button>
                 )
               })}
@@ -117,7 +118,7 @@ export default function LogScreen() {
           {selectedExercise && (
             <div>
               <button className={styles.backBtn} onClick={() => setSelectedExercise(null)}>
-                <i className="ti ti-chevron-left" aria-hidden="true" /> All exercises
+                <Icon name="chevron-left" size={16} /> All exercises
               </button>
               <h2 className={styles.exerciseTitle}>{selectedExercise}</h2>
               <div className={styles.historyList}>

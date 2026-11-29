@@ -1,6 +1,24 @@
-const KEY = 'mt_training_log_v1'
+// v2 belongs to the 43-week Marathon to Ultra plan (starts 30 Nov 2026).
+// Ticks from the earlier 35-week plan lived under v1 and map to different weeks, so they are
+// moved once into an archive key instead of being shown against the wrong weeks.
+const KEY = 'mt_training_log_v2'
+const OLD_KEY = 'mt_training_log_v1'
+const ARCHIVE_KEY = 'mt_training_log_v1_archive'
+
+function migrateOldLog() {
+  try {
+    const old = localStorage.getItem(OLD_KEY)
+    if (old !== null) {
+      if (localStorage.getItem(ARCHIVE_KEY) === null) localStorage.setItem(ARCHIVE_KEY, old)
+      localStorage.removeItem(OLD_KEY)
+    }
+  } catch {
+    // storage unavailable
+  }
+}
 
 export function getLog() {
+  migrateOldLog()
   try {
     const raw = localStorage.getItem(KEY)
     return raw ? JSON.parse(raw) : []
@@ -29,7 +47,7 @@ export function upsertEntry(week, day, exercise, weight, reps) {
   const log = getLog()
   const id = entryId(week, day, exercise)
   const idx = log.findIndex(e => e.id === id)
-  const entry = { id, week, day, exercise, weight: weight || '', reps: reps || '', ts: Date.now() }
+  const entry = { id, week, day, exercise, weight: weight || '', reps: reps || '', ts: Date.now(), date: new Date().toISOString().slice(0, 10) }
   if (idx >= 0) log[idx] = entry
   else log.unshift(entry)
   saveLog(log)

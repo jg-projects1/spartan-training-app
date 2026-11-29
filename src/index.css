@@ -6,7 +6,7 @@
   --bg3: #f0efe9;
   --text: #1a1a18;
   --text2: #5c5c58;
-  --text3: #9c9b96;
+  --text3: #6b6a65;
   --border: rgba(0,0,0,0.12);
   --border2: rgba(0,0,0,0.2);
   --radius: 10px;
@@ -32,7 +32,7 @@
     --bg3: #2e2e2b;
     --text: #f0efe9;
     --text2: #a8a79f;
-    --text3: #6e6d67;
+    --text3: #9a9992;
     --border: rgba(255,255,255,0.1);
     --border2: rgba(255,255,255,0.18);
     --accent-bg: #3d1a0e;
@@ -65,3 +65,8 @@ input { font-family: var(--font); }
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
