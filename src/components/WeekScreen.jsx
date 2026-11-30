@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DAYS, RUN_WEEKS, PLAN_START } from '../data.js'
-import { getSwaps, setSwap, getLog, dayProgress, setMany } from '../lib/trainingLog.js'
+import { getSwaps, weekOrder, swapDays, makeRest, resetWeek, getLog, dayProgress, setMany } from '../lib/trainingLog.js'
 import { heroStat } from '../lib/hero.js'
 import RouteStrip from './RouteStrip.jsx'
 import RouteScreen from './RouteScreen.jsx'
@@ -121,44 +121,45 @@ export default function WeekScreen({ onRest }) {
     return runWeek.sT ? 'Race day' : runWeek.sun > 0 ? 'Back-to-back run' : 'Rest day'
   }
 
-  function metaFor(i) {
-    const d = DAYS[i]
-    return d.tag.startsWith('run-') || PHASE_BASED_TAGS.has(d.tag)
-      ? `${runWeek.p} phase · Week ${clampedWeek} · w/c ${runWeek.date}`
-      : d.meta
-  }
-
-  // A swap says "on this day, this week, do source's session". -1 means a rest day.
-  const swapKey = `${clampedWeek}-${day}`
-  const source = swaps[swapKey] !== undefined ? swaps[swapKey] : day
+  // This week's order: order[i] is the session done on day i (-1 means rest).
+  // A Sunday back-to-back that is empty this week counts as rest.
+  const order = weekOrder(swaps, clampedWeek).map(src => (src === 6 && runWeek.sun === 0 ? -1 : src))
+  const source = order[day]
   const isSwapped = source !== day
   const isRest = source === -1
   const currentSession = isRest ? REST_SESSION(runWeek) : planned(source)
   const sessionTitle = isRest ? 'Rest day' : titleFor(source)
-  const sessionMeta = isRest ? `Week ${clampedWeek} · w/c ${runWeek.date}` : metaFor(source)
   const logTag = isRest ? 'rest' : DAYS[source].tag
+  const swapped = i => order[i] !== (i === 6 && runWeek.sun === 0 ? -1 : i)
 
-  // Options in the picker: every other day's session this week, plus a rest day
+  // Picker: swap with any other day. Each option shows what that day holds now.
   const options = DAYS.map((d, i) => i)
-    .filter(i => i !== source && !(i === 6 && runWeek.sun === 0))
-    .map(i => ({ i, label: titleFor(i), session: planned(i) }))
+    .filter(i => i !== day)
+    .map(i => {
+      const src = order[i]
+      return src === -1
+        ? { i, label: 'Rest day', sub: 'Move your rest day here', rest: true }
+        : { i, label: titleFor(src), sub: (planned(src).blocks.find(bl => bl.badge !== 'Warm-up') || planned(src).blocks[0]).name }
+    })
 
   // Completion per day, derived from ticks. Rest days have no status.
   const dayStatus = DAYS.map((d, i) => {
-    const sw = swaps[`${clampedWeek}-${i}`]
-    const src = sw !== undefined ? sw : i
+    const src = order[i]
     if (src === -1) return null
-    if (DAYS[src].tag === 'run-b2b' && runWeek.sun === 0) return null
     const session = planned(src)
     const total = session.blocks.reduce((n, b) => n + b.exercises.length, 0)
     return dayProgress(log, clampedWeek, i, DAYS[src].tag, total)
   })
   const trainingDays = dayStatus.filter(Boolean)
   const completedDays = trainingDays.filter(s => s.done >= s.total).length
-  const swappedCount = DAYS.filter((_, i) => swaps[`${clampedWeek}-${i}`] !== undefined).length
+  const swappedCount = DAYS.filter((_, i) => swapped(i)).length
 
-  function choose(src) {
-    setSwaps(setSwap(clampedWeek, day, src))
+  function choose(other) {
+    setSwaps(other === 'rest' ? makeRest(clampedWeek, day) : swapDays(clampedWeek, day, other))
+    setPickerOpen(false)
+  }
+  function backToPlan() {
+    setSwaps(resetWeek(clampedWeek))
     setPickerOpen(false)
   }
 
@@ -201,11 +202,12 @@ export default function WeekScreen({ onRest }) {
 
       <div className={styles.dayGrid}>
         {DAYS.map((d, i) => {
-          const sw = swaps[`${clampedWeek}-${i}`]
+          const src = order[i]
+          const isSw = swapped(i)
           const st = dayStatus[i]
           const complete = !!st && st.done >= st.total
           const started = !!st && st.done > 0 && !complete
-          const iconName = sw === -1 ? 'moon' : sw !== undefined ? DAYS[sw].icon : d.icon
+          const iconName = src === -1 ? 'moon' : DAYS[src].icon
           const isNowDay = i === nowDay && week === nowWeek
           return (
             <button
@@ -213,7 +215,7 @@ export default function WeekScreen({ onRest }) {
               className={`${styles.dayCard} ${day === i ? styles.dayCardActive : ''}`}
               onClick={() => { setDay(i); setPickerOpen(false) }}
               aria-pressed={day === i}
-              aria-label={`${DAY_LABELS[i]}${isNowDay ? ' (today)' : ''}: ${sw === -1 ? 'Rest day' : sw !== undefined ? DAYS[sw].title : d.title}${sw !== undefined ? ' (swapped)' : ''}${complete ? ', completed' : started ? ', started' : ''}`}
+              aria-label={`${DAY_LABELS[i]}${isNowDay ? ' (today)' : ''}: ${src === -1 ? 'Rest day' : titleFor(src)}${isSw ? ' (swapped)' : ''}${complete ? ', completed' : started ? ', started' : ''}`}
             >
               <span className={styles.dayLabel}>{DAY_LABELS[i]}</span>
               <Icon name={iconName} size={18} />
@@ -255,35 +257,37 @@ export default function WeekScreen({ onRest }) {
         </button>
       </section>
 
-      {isSwapped && (
+      {swappedCount > 0 && (
         <div className={styles.swapNote}>
           <span>
-            {isRest ? 'Rest day' : `${DAY_LABELS[source]}'s session`} swapped in for {DAY_LABELS[day]}, this week only.
+            {isSwapped
+              ? `${DAY_LABELS[day]} now has ${isRest ? 'a rest day' : `${DAY_LABELS[source]}'s session`}, this week only.`
+              : `This week's order has changed.`}
           </span>
-          <button className={styles.swapUndo} onClick={() => choose(null)}>Back to plan</button>
+          <button className={styles.swapUndo} onClick={backToPlan}>Back to plan</button>
         </div>
       )}
 
       {pickerOpen && (
         <div id="swap-picker" className={styles.picker} role="group" aria-label={`Swap ${DAY_LABELS[day]}'s session`}>
           <p className={styles.pickerHelp}>
-            Missed a session or short on time? Pick what to do on {DAY_LABELS[day]} this week. Ticks are saved
-            against {DAY_LABELS[day]}, so nothing is double counted.
+            Swap {DAY_LABELS[day]} with another day this week. The two sessions trade places, so nothing is lost or
+            counted twice.
           </p>
           {options.map(o => (
             <button key={o.i} className={styles.pickerOption} onClick={() => choose(o.i)}>
               <span className={styles.pickerDay}>{DAY_LABELS[o.i]}</span>
               <span className={styles.pickerText}>
-                <span className={styles.pickerTitle}>{o.label}</span>
-                <span className={styles.pickerSub}>{(o.session.blocks.find(bl => bl.badge !== 'Warm-up') || o.session.blocks[0]).name}</span>
+                <span className={styles.pickerTitle}>Swap with {DAY_LABELS[o.i]}</span>
+                <span className={styles.pickerSub}>{o.label}{o.rest ? '' : `: ${o.sub}`}</span>
               </span>
             </button>
           ))}
-          <button className={styles.pickerOption} onClick={() => choose(-1)} disabled={isRest}>
+          <button className={styles.pickerOption} onClick={() => choose('rest')} disabled={isRest}>
             <span className={styles.pickerDay}><Icon name="moon" size={16} /></span>
             <span className={styles.pickerText}>
-              <span className={styles.pickerTitle}>Rest day</span>
-              <span className={styles.pickerSub}>Take it off, no guilt</span>
+              <span className={styles.pickerTitle}>Skip this session</span>
+              <span className={styles.pickerSub}>Make {DAY_LABELS[day]} a rest day</span>
             </span>
           </button>
         </div>

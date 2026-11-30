@@ -68,29 +68,86 @@ export function exerciseHistory(log, exercise) {
     .sort((a, b) => a.week - b.week)
 }
 
-// Session swaps: "this week, on this day, do that day's session instead".
-// Stored as { "<week>-<dayIndex>": <sourceDayIndex, or -1 for a rest day> }.
+// Session swaps: each week can reorder which session happens on which day.
+// Stored as { "<week>": [src0, ... src6] }: entry i is the session (by its planned day
+// index) done on day i, or -1 for a rest day. Missing weeks mean "as planned".
+// Swapping two days exchanges their entries, so no session is duplicated or lost.
 const SWAP_KEY = 'mt_session_swaps_v1'
+
+// Older builds stored copies as { "<week>-<day>": sourceDay }. Turn those into exchanges.
+function normalizeSwaps(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object') return out
+  const legacy = {}
+  for (const [k, v] of Object.entries(raw)) {
+    if (Array.isArray(v)) {
+      if (v.length === 7 && v.every(n => Number.isInteger(n) && n >= -1 && n <= 6)) out[k] = v
+    } else if (/^\d+-\d$/.test(k) && Number.isInteger(v)) {
+      const [w, d] = k.split('-')
+      ;(legacy[w] = legacy[w] || []).push([Number(d), v])
+    }
+  }
+  for (const [w, entries] of Object.entries(legacy)) {
+    if (out[w]) continue
+    const arr = [0, 1, 2, 3, 4, 5, 6]
+    for (const [d, src] of entries) {
+      if (src === -1) arr[d] = -1
+      else if (src >= 0 && src <= 6) [arr[d], arr[src]] = [arr[src], arr[d]]
+    }
+    if (arr.some((n, i) => n !== i)) out[w] = arr
+  }
+  return out
+}
 
 export function getSwaps() {
   try {
     const raw = localStorage.getItem(SWAP_KEY)
-    return raw ? JSON.parse(raw) : {}
+    return raw ? normalizeSwaps(JSON.parse(raw)) : {}
   } catch {
     return {}
   }
 }
 
-export function setSwap(week, day, source) {
-  const swaps = getSwaps()
-  if (source === null || source === day) delete swaps[`${week}-${day}`]
-  else swaps[`${week}-${day}`] = source
+function saveSwaps(swaps) {
+  for (const w of Object.keys(swaps)) {
+    if (swaps[w].every((n, i) => n === i)) delete swaps[w]
+  }
   try {
     localStorage.setItem(SWAP_KEY, JSON.stringify(swaps))
   } catch {
     // storage unavailable: the swap just won't persist
   }
   return swaps
+}
+
+// The week's order: entry i is the session done on day i
+export function weekOrder(swaps, week) {
+  return swaps[week] ? [...swaps[week]] : [0, 1, 2, 3, 4, 5, 6]
+}
+
+// Exchange what two days hold this week
+export function swapDays(week, a, b) {
+  const swaps = getSwaps()
+  const arr = weekOrder(swaps, week)
+  ;[arr[a], arr[b]] = [arr[b], arr[a]]
+  swaps[week] = arr
+  return saveSwaps(swaps)
+}
+
+// Turn one day into a rest day (its session is skipped this week)
+export function makeRest(week, day) {
+  const swaps = getSwaps()
+  const arr = weekOrder(swaps, week)
+  arr[day] = -1
+  swaps[week] = arr
+  return saveSwaps(swaps)
+}
+
+// Put the whole week back to the plan
+export function resetWeek(week) {
+  const swaps = getSwaps()
+  delete swaps[week]
+  return saveSwaps(swaps)
 }
 
 // ---- Backup and restore ----
@@ -140,7 +197,7 @@ export function restoreBackup(text) {
     if (!have || (e.ts || 0) > (have.ts || 0)) byId.set(e.id, e)
   }
   const merged = [...byId.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0))
-  const swaps = { ...(data.swaps || {}), ...getSwaps() }
+  const swaps = { ...normalizeSwaps(data.swaps), ...getSwaps() }
   try {
     localStorage.setItem(KEY, JSON.stringify(merged))
     localStorage.setItem(SWAP_KEY, JSON.stringify(swaps))

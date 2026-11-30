@@ -4,6 +4,9 @@ import Icon from './Icon.jsx'
 import { parseRest } from '../lib/rest.js'
 import styles from './SessionBlock.module.css'
 
+// Only loaded lifts get a weight box. Bodyweight, mobility and run items do not.
+const isLoaded = ex => /\bkg\b|\dkg|barbell|weighted|dumbbell|kettlebell/i.test(ex.join(' '))
+
 export default function SessionBlock({ block, defaultOpen = false, logKey, log = [], onLogChange, onRest }) {
   const [open, setOpen] = useState(defaultOpen)
 
@@ -68,7 +71,7 @@ export default function SessionBlock({ block, defaultOpen = false, logKey, log =
                     <span className={styles.exVol}>{ex[1]}</span>
                   </div>
                   <span className={styles.exCue}>{ex[2]}</span>
-                  {done && canLog && (
+                  {done && canLog && isLoaded(ex) && (
                     <div className={styles.weightRow}>
                       <input
                         className={styles.weightInput}
